@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantrance 本島</title>
+<meta name="claude:search" content="一座低多邊形風格的漂浮小島，主角是一隻戴著尖帽、披著斗篷的黑魔女小鳥。點擊島上的樹屋、聚會小屋、回憶金庫與時光塔，小鳥會飛過去並打開對應功能：交換日記、聚會倒數、共同基金帳本與時光膠囊。像一款手機養成遊戲的主畫面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、好玩，像老朋友一年一次的聚會，遊戲主畫面的口吻
+   IDEA: 一款手機遊戲的島嶼主畫面，每棟建築都是一個能打開的功能
+   PICTURE: 低多邊形漂浮島＋黑魔女小鳥，點建築時小鳥飛過去
+   COLOUR and TYPE: 晨光黃島嶼、綠樹、藍天；魔女的墨紫為強調色；Baloo 2 數字 + Noto Sans TC
+   LAYOUT: 置中手機框，頂部 HUD，底部左側快捷鍵，建築面板從底部滑出 */
+:root{color-scheme:light dark;
+ --sky1:light-dark(#fbf3cf,#141a3a);--sky2:light-dark(#bfe3ef,#2b2357);
+ --out:light-dark(#2b2540,#0b0918);--ink:light-dark(#2b2540,#f1ecff);
+ --card:light-dark(#fffdf6,#221d3a);--line:light-dark(#e8dfc8,#3a3260);
+ --soft:light-dark(#6d6585,#b7aed6);--acc:#6b3fc9;--acc2:#e2534d;--gold:#f2b632}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:grid;place-items:center}
+.frame{position:relative;width:min(100%,480px);height:min(100dvh,900px);overflow:hidden;background:linear-gradient(170deg,var(--sky1),var(--sky2) 75%);box-shadow:0 30px 80px #0008}
+@media(min-width:520px){.frame{border-radius:28px;height:min(calc(100dvh - 40px),900px)}}
+.hud{position:absolute;inset:12px 12px auto;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;z-index:3}
+.chip{display:flex;align-items:center;gap:6px;background:#fffc;color:#2b2540;border-radius:99px;padding:4px 12px 4px 6px;font:800 16px/1 "Baloo 2",sans-serif;box-shadow:0 2px 0 #0001}
+.chip svg{width:24px;height:24px}
+.chip small{font:500 12px "Noto Sans TC";color:#6d6585}
+.map{position:absolute;inset:56px 0 0;display:grid;place-items:center}
+.map svg{width:100%;height:100%}
+.bld{cursor:pointer;transition:transform .25s}
+.bld:hover,.bld:focus-visible{transform:translateY(-4px)}
+.bld:focus{outline:none}.bld:focus-visible .sign rect{stroke:var(--acc);stroke-width:3}
+.sign text{font:700 14px "Noto Sans TC";fill:#2b2540}
+#bird{transition:transform .7s cubic-bezier(.5,0,.3,1)}
+#bird .bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.spark{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){#bird{transition:none}#bird .bob,.spark{animation:none}}
+.dock{position:absolute;left:14px;bottom:16px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.dock button,.me{width:54px;height:54px;border:0;border-radius:16px;background:#fffd;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #0002}
+.dock svg{width:30px;height:30px}
+.me{position:absolute;right:14px;bottom:16px;border-radius:50%;width:64px;height:64px;padding:0;overflow:hidden;background:linear-gradient(135deg,#9ccf9a,#4c7fc4);z-index:3}
+.me svg{width:100%;height:100%}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#2b2540d9;color:#fff;font-size:14px;padding:8px 14px;border-radius:99px;white-space:nowrap;z-index:2;pointer-events:none}
+.sheet{position:absolute;inset:auto 0 0;max-height:78%;background:var(--card);border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .35s;z-index:5;display:flex;flex-direction:column;box-shadow:0 -10px 40px #0004}
+.sheet.on{transform:none}
+.sh-h{display:flex;gap:12px;align-items:center;padding:18px 18px 10px}
+.sh-h h2{margin:0;font-size:22px;line-height:1.1;font-weight:900}
+.sh-h p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.sh-h .x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;cursor:pointer}
+.ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center}
+.sh-b{overflow:auto;padding:6px 18px 24px}
+.sh-b h3{font-size:15px;margin:18px 0 8px}
+.tip{background:light-dark(#f4efff,#2d2550);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--soft)}
+.tip b{color:var(--ink)}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+input,textarea,select{width:100%;font:16px "Noto Sans TC",sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:light-dark(#fff,#1a1630);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 120px}
+.go{min-height:44px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 16px "Noto Sans TC";padding:0 18px;cursor:pointer;margin-top:12px}
+.go.alt{background:var(--line);color:var(--ink)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.list li{border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.meta{display:flex;gap:8px;font-size:13px;color:var(--soft);align-items:center}
+.meta .del{margin-left:auto;border:0;background:none;color:var(--soft);cursor:pointer;min-height:32px;font:13px "Noto Sans TC"}
+.list p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn{font-size:15px;background:light-dark(#fff4d6,#3a3016);border-radius:12px;padding:10px 14px}
+.big{font:800 clamp(48px,14vw,72px)/1 "Baloo 2",sans-serif;color:var(--acc)}
+.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.amt{font:800 16px "Baloo 2";white-space:nowrap}.pos{color:#2f8f5b}.neg{color:var(--acc2)}
+.empty{color:var(--soft);font-size:14px;text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+ <div class="hud">
+  <div class="chip" title="團隊成員"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-2 8 9-12h-7z" fill="#58c26a"/></svg><span id="hMem">4/4</span> <small>成員</small></div>
+  <div class="chip" title="日記篇數"><svg viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z" fill="#f27a9c"/></svg><span id="hDia">0</span> <small>日記</small></div>
+  <div class="chip" title="聚會基金"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="#f2b632"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">$</text></svg><span id="hFund">0</span> <small>基金</small></div>
+ </div>
+ <div class="map"><svg id="island" viewBox="0 50 400 560" role="img" aria-label="Fantrance 本島地圖"></svg></div>
+ <div class="dock">
+  <button id="dDiary" aria-label="打開交換日記"><svg viewBox="0 0 32 32"><path d="M6 4h16l4 4v20H6z" fill="#fff" stroke="#2b2540" stroke-width="1.6"/><path d="M10 11h10M10 15h12M10 19h8" stroke="#2b2540" stroke-width="1.6"/><path d="m27 14-9 11-3 1 1-3 9-11z" fill="#e2534d"/></svg></button>
+  <button id="dMeet" aria-label="下次聚會倒數"><svg viewBox="0 0 32 32"><path d="M16 2 28 9v14l-12 7-12-7V9z" fill="#f6d66b"/><circle cx="16" cy="16" r="8" fill="#fff"/><path d="M16 11v5l3 2" stroke="#2b5fa8" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+ </div>
+ <button class="me" id="meBtn" aria-label="主角介紹"><svg viewBox="20 0 160 160"><use href="#witch"/></svg></button>
+ <div class="hint" id="hint">點擊建築，小魔女會飛過去</div>
+ <section class="sheet" id="sheet" aria-live="polite">
+  <div class="sh-h"><div class="ico" id="shIco"></div><div><h2 id="shT"></h2><p id="shS"></p></div><button class="x" id="shX" aria-label="關閉">×</button></div>
+  <div class="sh-b" id="shB"></div>
+ </section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="witch" viewBox="0 0 200 220">
+   <!-- 斗篷 -->
+   <polygon points="38,206 58,128 100,150 142,128 162,206 100,218" fill="#231d38"/>
+   <polygon points="38,206 58,128 100,150 100,218" fill="#2f2750"/>
+   <polygon points="70,150 100,168 130,150 120,182 100,190 80,182" fill="#3b2f66"/>
+   <!-- 身體/頭 -->
+   <polygon points="48,98 70,74 100,66 132,72 154,96 158,132 142,160 100,172 58,160 44,132" fill="#7fd3d4"/>
+   <polygon points="48,98 70,74 100,66 86,112" fill="#a8e7e3"/>
+   <polygon points="44,132 48,98 86,112 58,160" fill="#93ddda"/>
+   <polygon points="158,132 154,96 132,72 124,120 142,160" fill="#63bfc4"/>
+   <polygon points="100,172 142,160 124,120 86,112 58,160" fill="#76cbcd"/>
+   <polygon points="150,84 176,58 162,112" fill="#6fc9cb"/><polygon points="150,84 176,58 158,98" fill="#9be0dc"/>
+   <!-- 眼睛 -->
+   <circle cx="80" cy="114" r="14" fill="#1b1726"/><circle cx="124" cy="114" r="14" fill="#1b1726"/>
+   <circle cx="75" cy="108" r="5" fill="#fff"/><circle cx="119" cy="108" r="5" fill="#fff"/>
+   <circle cx="84" cy="119" r="2" fill="#fff"/><circle cx="128" cy="119" r="2" fill="#fff"/>
+   <ellipse cx="62" cy="134" rx="11" ry="7" fill="#f59aa8" opacity=".75"/><ellipse cx="142" cy="134" rx="11" ry="7" fill="#f59aa8" opacity=".75"/>
+   <!-- 嘴 -->
+   <polygon points="90,130 112,130 101,146" fill="#f5b43a"/><polygon points="90,130 101,138 101,146" fill="#e8892f"/>
+   <!-- 領結 -->
+   <polygon points="100,170 80,160 82,180" fill="#6b3fc9"/><polygon points="100,170 120,160 118,180" fill="#5631a8"/><circle cx="100" cy="170" r="5" fill="#f2b632"/>
+   <!-- 魔女帽 -->
+   <polygon points="62,78 102,30 126,6 142,22 142,74" fill="#2a2343"/>
+   <polygon points="62,78 102,30 126,6 112,74" fill="#3a3060"/>
+   <polygon points="64,72 142,68 141,56 70,60" fill="#6b3fc9"/>
+   <rect x="96" y="58" width="14" height="13" rx="2" fill="none" stroke="#f2b632" stroke-width="3"/>
+   <polygon points="24,82 100,60 178,78 156,90 100,82 46,92" fill="#1e1931"/>
+   <polygon points="24,82 100,60 100,82 46,92" fill="#2c2448"/>
+   <!-- 帽尖的 DNA 芽 -->
+   <path d="M128 8c-6-8 8-10 2-18s8-10 2-18" stroke="#6fc4ef" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <path d="M128 8c8-6-6-12 2-18s-6-12 2-18" stroke="#7ed08a" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <g class="spark" fill="#f2d36b"><polygon points="166,30 169,38 177,41 169,44 166,52 163,44 155,41 163,38"/><polygon points="36,48 38,53 43,55 38,57 36,62 34,57 29,55 34,53"/></g>
+  </symbol>
+ </defs>
+</svg>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='fantrance-v1';
+const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],fund:[],meet:''});
+let S;try{S={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}hud()};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const local=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>local(ymd(new Date()));
+const stamp=()=>{const d=new Date();return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const total=()=>S.fund.reduce((a,f)=>a+f.amt,0);
+function hud(){$('#hDia').textContent=S.diary.length;$('#hFund').textContent=total().toLocaleString();$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
+
+/* ---------- 島嶼繪製 ---------- */
+const G=['#c9dd8a','#a9c96a','#8db556','#76a04a'];
+const tree=(x,y,s=1,v=0)=>{const g=i=>G[(i+v)%4];return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="2" cy="2" rx="22" ry="6" fill="#c99a52" opacity=".45"/><polygon points="-4,2 4,2 3,-24 -3,-24" fill="#7a5a3c"/><polygon points="-28,-22 -18,-48 0,-56 -4,-26" fill="${g(1)}"/><polygon points="0,-56 22,-48 30,-22 -4,-26" fill="${g(2)}"/><polygon points="-18,-48 0,-56 -4,-26" fill="${g(0)}"/><polygon points="-28,-22 -4,-26 30,-22 14,-10 -14,-10" fill="${g(3)}"/></g>`};
+const rock=(x,y)=>`<g transform="translate(${x} ${y})"><polygon points="-10,0 -6,-6 4,-7 10,-1 6,3 -6,3" fill="#b5c4cf"/><polygon points="-6,-6 4,-7 0,0 -10,0" fill="#d6e1e8"/></g>`;
+const O=[[40,250],[110,175],[200,140],[290,135],[370,185],[392,300],[370,420],[300,500],[200,530],[100,505],[45,430],[25,330]];
+const Y=['#f4d27e','#eec36b','#f7dc93','#e8b95f','#f1cb74','#f6d686'];
+let top='';const C=[210,330];
+O.forEach((p,i)=>{const q=O[(i+1)%O.length],m=[(p[0]+q[0])/2*.55+C[0]*.45,(p[1]+q[1])/2*.55+C[1]*.45];
+ top+=`<polygon points="${p} ${q} ${m}" fill="${Y[i%6]}"/><polygon points="${m} ${q} ${C}" fill="${Y[(i+3)%6]}"/><polygon points="${p} ${m} ${C}" fill="${Y[(i+2)%6]}"/>`});
+const B2=['#d99a5c','#c4834a','#e3ab6c','#b8743f'];let cliff='';
+for(let i=5;i<12;i++){const p=O[i],q=O[(i+1)%12],d1=40+(i*13)%26,d2=40+((i+1)*13)%26;
+ cliff+=`<polygon points="${p} ${q} ${q[0]},${q[1]+d2} ${p[0]},${p[1]+d1}" fill="${B2[i%4]}"/><polygon points="${p[0]},${p[1]+d1} ${q[0]},${q[1]+d2} ${(p[0]+q[0])/2},${(p[1]+q[1])/2+d1+28}" fill="${B2[(i+2)%4]}"/>`}
+const sign=(x,y,t)=>`<g class="sign" transform="translate(${x} ${y})"><rect x="${-t.length*8-10}" y="-14" width="${t.length*16+20}" height="26" rx="13" fill="#fffef6" stroke="#2b254022"/><text y="5" text-anchor="middle">${t}</text></g>`;
+let helix='';for(let k=0;k<2;k++){let d='';for(let t=0;t<=60;t++){const yy=-12-t*2.4,xx=Math.sin(t/6+k*Math.PI)*12;d+=`${t?'L':'M'}${xx.toFixed(1)} ${yy.toFixed(1)}`}helix+=`<path d="${d}" stroke="${k?'#6bc27a':'#4a8fe0'}" stroke-width="6" fill="none" stroke-linejoin="round"/>`}
+let rungs='';for(let t=3;t<60;t+=6){rungs+=`<line x1="${(Math.sin(t/6)*12).toFixed(1)}" x2="${(Math.sin(t/6+Math.PI)*12).toFixed(1)}" y1="${-12-t*2.4}" y2="${-12-t*2.4}" stroke="#bfe0ff" stroke-width="2"/>`}
+const B={
+ tower:{x:110,y:290,bird:[150,318],svg:`<ellipse cx="0" cy="6" rx="46" ry="12" fill="#c99a52" opacity=".4"/><polygon points="-42,0 -30,-12 30,-12 42,0 30,10 -30,10" fill="#1f3460"/><polygon points="-42,0 -30,-12 30,-12 42,0" fill="#2e4c86"/>${[-34,-14,6,26].map(x=>`<rect x="${x}" y="-20" width="8" height="10" fill="#1f3460"/>`).join('')}${rungs}${helix}<g class="spark" fill="#e2534d">${[[-26,-30],[24,-44],[-20,-70],[22,-90],[-30,-60]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('')}</g><g class="spark" fill="#6fc4ef">${[[-6,-172],[8,-184],[-2,-196],[12,-166]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="5" height="5" transform="rotate(30 ${p[0]} ${p[1]})"/>`).join('')}</g>${sign(0,-212,'時光塔')}`},
+ tree:{x:300,y:230,bird:[236,226],svg:`<ellipse cx="0" cy="44" rx="40" ry="9" fill="#c99a52" opacity=".4"/><polygon points="-9,44 9,44 7,-2 -7,-2" fill="#7a5a3c"/><polygon points="-9,44 -22,48 -6,36" fill="#6a4c33"/><polygon points="9,44 22,48 6,36" fill="#6a4c33"/><polygon points="-40,-4 -16,-16 0,-4 -24,6" fill="#3f8a6a"/><polygon points="40,-4 16,-16 0,-4 24,6" fill="#2f7458"/><rect x="-34" y="-8" width="64" height="6" fill="#9a7048"/><rect x="-24" y="-38" width="44" height="30" fill="#f6f2e8"/><polygon points="20,-38 32,-32 32,-6 20,-8" fill="#d9d2c2"/><rect x="-14" y="-30" width="12" height="10" fill="#7ec6dc"/><polygon points="-32,-36 -2,-70 28,-36" fill="#e2534d"/><polygon points="-2,-70 28,-36 36,-32" fill="#b83b3b"/><polygon points="22,-42 38,-62 50,-40" fill="#e86a5e"/><polygon points="30,44 44,22 58,44" fill="#e86a5e"/><polygon points="44,22 58,44 50,44" fill="#c34b45"/>${[0,8,16,24,32].map(y=>`<line x1="26" x2="36" y1="${y}" y2="${y}" stroke="#7a5a3c" stroke-width="2"/>`).join('')}<line x1="26" x2="26" y1="-4" y2="40" stroke="#7a5a3c" stroke-width="2"/><line x1="36" x2="36" y1="-4" y2="40" stroke="#7a5a3c" stroke-width="2"/>${sign(0,-86,'交換日記樹屋')}`},
+ cottage:{x:262,y:360,bird:[196,382],svg:`<ellipse cx="4" cy="20" rx="58" ry="12" fill="#c99a52" opacity=".4"/><path d="M-60 -50 Q-20 -30 10 -56 Q40 -36 70 -46" stroke="#8b7d6b" fill="none"/>${[[-50,-45,'#e2534d'],[-36,-40,'#6fc4ef'],[-22,-38,'#f2b632'],[-6,-44,'#e2534d'],[20,-48,'#6fc4ef'],[36,-44,'#f2b632'],[54,-45,'#e2534d']].map(p=>`<polygon points="${p[0]-4},${p[1]} ${p[0]+4},${p[1]} ${p[0]},${p[1]+9}" fill="${p[2]}"/>`).join('')}<rect x="-44" y="-16" width="80" height="36" fill="#f6f2e8"/><polygon points="36,-16 56,-8 56,22 36,20" fill="#dcd5c4"/>${[0,1,2,3,4,5].map(i=>`<polygon points="${-48+i*16},-16 ${-32+i*16},-16 ${-24+i*16},-34 ${-40+i*16},-34" fill="${i%2?'#fff':'#e2534d'}"/>`).join('')}<rect x="-24" y="-64" width="22" height="30" fill="#f6f2e8"/><polygon points="-28,-64 -13,-84 2,-64" fill="#b83b3b"/><rect x="-18" y="-56" width="8" height="8" fill="#7ec6dc"/><rect x="-36" y="0" width="14" height="20" fill="#e2534d"/><rect x="0" y="-4" width="24" height="12" fill="#9fd3e6"/><polyline points="56,10 80,6 80,24 56,26" fill="none" stroke="#8b6a48" stroke-width="3"/>${sign(4,-100,'聚會小屋')}`},
+ bank:{x:178,y:470,bird:[92,472],svg:`<ellipse cx="6" cy="34" rx="78" ry="14" fill="#c99a52" opacity=".4"/><polygon points="-56,34 -40,22 40,22 56,34" fill="#c9ced8"/><polygon points="-48,26 -36,16 36,16 48,26" fill="#e3e7ee"/><rect x="-56" y="-40" width="104" height="56" fill="#6e74d6"/><polygon points="48,-40 74,-28 74,22 48,16" fill="#4f55b4"/>${[-46,-26,-6,14,34].map(x=>`<rect x="${x}" y="-30" width="7" height="46" fill="#8f95ea"/>`).join('')}<rect x="54" y="-16" width="8" height="10" fill="#cfe7ff"/><rect x="64" y="-12" width="6" height="10" fill="#cfe7ff"/><polygon points="-64,-40 -50,-56 60,-56 76,-40" fill="#7c5a3a"/><polygon points="-56,-48 -46,-56 56,-56 66,-48" fill="#6aa84f"/><ellipse cx="-4" cy="-52" rx="20" ry="5" fill="#2e4c86"/><text x="-4" y="-48" text-anchor="middle" font-size="10" font-weight="900" fill="#f2b632">$</text><rect x="40" y="-70" width="22" height="14" fill="#cfe7ff" stroke="#4f55b4"/>${sign(4,-86,'回憶金庫')}`}
+};
+const order=['tower','tree','cottage','bank'];
+const isl=$('#island');
+isl.innerHTML=`<g class="spark" fill="#fff" opacity=".8"><circle cx="40" cy="90" r="2"/><circle cx="360" cy="70" r="2.5"/><circle cx="380" cy="540" r="2"/></g>
+<ellipse cx="210" cy="580" rx="170" ry="14" fill="#2b2540" opacity=".08"/>${cliff}${top}
+${tree(160,150,.9,1)}${tree(220,160,.8,2)}${tree(352,180,1,0)}${tree(382,232,.8,3)}${tree(60,240,.9,2)}${tree(30,330,.7,1)}
+${[[168,240],[345,295],[82,520],[312,465]].map(p=>rock(...p)).join('')}
+${order.map(k=>{const b=B[k];return `<g class="bld" data-k="${k}" tabindex="0" role="button" aria-label="${b.svg.match(/<text y="5" text-anchor="middle">([^<]+)/)[1]}"><g transform="translate(${b.x} ${b.y})">${b.svg}</g></g>`}).join('')}
+${tree(352,400,.9,1)}${tree(66,420,1,0)}${tree(282,440,.7,2)}${tree(380,470,.6,3)}${tree(64,560,.9,1)}
+<g id="bird" style="transform:translate(205px,300px)"><g class="bob"><ellipse cx="0" cy="22" rx="16" ry="4" fill="#2b2540" opacity=".2"/><use href="#witch" x="-24" y="-36" width="48" height="56"/></g></g>`;
+
+/* ---------- 面板 ---------- */
+const ICO={tower:['#1f3460','#4a8fe0'],tree:['#e2534d','#fff'],cottage:['#f2b632','#fff'],bank:['#6e74d6','#f2b632'],me:['#2a2343','#6fc4ef']};
+const opts=(sel)=>S.members.map((m,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(m)}</option>`).join('');
+const nextIdx=()=>S.diary.length?(S.diary[0].who+1)%4:0;
+const V={
+ tree:{t:'交換日記樹屋',s:'四個人輪流寫、輪流讀',body:()=>`
+  <div class="turn">接下來輪到 <b>${esc(S.members[nextIdx()])}</b> 寫日記</div>
+  <form id="fD"><label for="dWho">寫的人</label><select id="dWho">${opts(nextIdx())}</select>
+  <label for="dTxt">今天想跟大家說</label><textarea id="dTxt" required placeholder="最近發生的事、想念大家的瞬間、看到的好東西…"></textarea>
+  <button class="go">放進日記本</button></form>
+  <h3>日記本（${S.diary.length} 篇）</h3>
+  ${S.diary.length?`<ul class="list">${S.diary.map((d,i)=>`<li><div class="meta"><b>${esc(S.members[d.who])}</b><span>${esc(d.at)}</span><button class="del" data-del="diary" data-i="${i}">刪除</button></div><p>${esc(d.text)}</p></li>`).join('')}</ul>`:'<p class="empty">日記本還是空的，第一篇由你開始吧。</p>'}
+  <h3>成員名字</h3><div class="mem">${S.members.map((m,i)=>`<input data-mem="${i}" value="${esc(m)}" aria-label="成員 ${i+1} 名字">`).join('')}</div>`},
+ tower:{t:'時光塔',s:'寫給一年後的彼此，到期才能打開',body:()=>{const nx=new Date(today());nx.setFullYear(nx.getFullYear()+1);return `
+  <div class="tip">像 DNA 一樣把我們綁在一起的地方。今年聚會時寫下來，<b>明年聚會那天</b>才會解鎖。</div>
+  <form id="fC"><div class="row"><div><label for="cWho">寫的人</label><select id="cWho">${opts(0)}</select></div><div><label for="cDate">開封日</label><input type="date" id="cDate" value="${S.meet||ymd(nx)}" required></div></div>
+  <label for="cTxt">給未來的話</label><textarea id="cTxt" required placeholder="明年的你們，現在過得好嗎？"></textarea><button class="go">封進時光膠囊</button></form>
+  <h3>膠囊（${S.capsules.length}）</h3>
+  ${S.capsules.length?`<ul class="list">${S.capsules.map((c,i)=>{const open=local(c.date)<=today();return `<li><div class="meta"><b>${esc(S.members[c.who])}</b><span>${open?'已開封':'封存至 '+esc(c.date)}</span><button class="del" data-del="capsules" data-i="${i}">刪除</button></div><p>${open?esc(c.text):'還沒到開封日，再等等。'}</p></li>`}).join('')}</ul>`:'<p class="empty">還沒有膠囊。</p>'}`}},
+ cottage:{t:'聚會小屋',s:'一年一次的聚會，從這裡開始規劃',body:()=>{const d=S.meet?Math.round((local(S.meet)-today())/864e5):null;return `
+  <div style="text-align:center;padding:8px 0">${d===null?'<p class="empty">還沒定下次聚會的日子</p>':d>0?`<div class="big">${d}</div><div>天後見面</div>`:d===0?'<div class="big">今天</div><div>就是聚會日！</div>':`<div class="big">${-d}</div><div>天前剛聚過，該約下一次了</div>`}</div>
+  <form id="fM"><label for="mDate">下次聚會日期</label><div class="row"><input type="date" id="mDate" value="${esc(S.meet)}"><button class="go" style="margin:0;flex:0 0 auto">設定</button></div></form>
+  <h3>這棟還可以放</h3><div class="tip">地點與時間投票、當天行程表、每個人的「今年最想做的一件事」清單。這次也很適合在門口掛一個<b>婚禮祝福牆</b>，讓大家留言給新人。</div>`}},
+ bank:{t:'回憶金庫',s:'共同基金帳本，之後再加上年度相簿',body:()=>`
+  <div style="text-align:center"><div class="big">${total().toLocaleString()}</div><div>目前聚會基金</div></div>
+  <form id="fF"><div class="row"><div><label for="fNote">項目</label><input id="fNote" required placeholder="例：2026 聚會餐費"></div><div><label for="fAmt">金額（支出填負數）</label><input id="fAmt" type="number" inputmode="numeric" required></div></div><button class="go">記一筆</button></form>
+  <h3>帳本</h3>${S.fund.length?`<ul class="list">${S.fund.map((f,i)=>`<li><div class="meta"><b>${esc(f.note)}</b><span class="amt ${f.amt<0?'neg':'pos'}">${f.amt>0?'+':''}${f.amt.toLocaleString()}</span><button class="del" data-del="fund" data-i="${i}">刪除</button></div><div class="meta">${esc(f.at)}</div></li>`).join('')}</ul>`:'<p class="empty">還沒有任何一筆。</p>'}
+  <h3>之後要加</h3><div class="tip">每年一個<b>相簿房間</b>：2023、2024、2025、2026… 點進去看那年的合照，像博物館一樣一間一間逛。</div>`},
+ me:{t:'小魔女（名字待定）',s:'Fantrance 的主角',body:()=>`
+  <svg viewBox="0 0 200 220" style="width:160px;display:block;margin:0 auto" aria-hidden="true"><use href="#witch"/></svg>
+  <div class="tip">原本那隻水藍色小鳥，換上了<b>黑魔女的尖帽、斗篷和紫色領結</b>。頭上的 DNA 小芽還在，從帽尖長出來。點地圖上的建築，她會飛過去幫你開門。</div>`}
+};
+let cur=null;
+function open(k){cur=k;const v=V[k],c=ICO[k];$('#shT').textContent=v.t;$('#shS').textContent=v.s;
+ $('#shIco').style.background=c[0];$('#shIco').innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26"><polygon points="12,3 21,9 18,20 6,20 3,9" fill="${c[1]}"/></svg>`;
+ $('#shB').innerHTML=v.body();$('#sheet').classList.add('on');$('#hint').style.display='none'}
+const rerender=()=>cur&&($('#shB').innerHTML=V[cur].body());
+function fly(k){const b=B[k];$('#bird').style.transform=`translate(${b.bird[0]}px,${b.bird[1]}px)`;setTimeout(()=>open(k),matchMedia('(prefers-reduced-motion:reduce)').matches?0:650)}
+isl.addEventListener('click',e=>{const g=e.target.closest('.bld');if(g)fly(g.dataset.k)});
+isl.addEventListener('keydown',e=>{const g=e.target.closest('.bld');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fly(g.dataset.k)}});
+$('#shX').onclick=()=>{$('#sheet').classList.remove('on');cur=null};
+$('#dDiary').onclick=()=>fly('tree');$('#dMeet').onclick=()=>fly('cottage');$('#meBtn').onclick=()=>open('me');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#shX').click()});
+$('#shB').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+ if(id==='fD'){const t=$('#dTxt').value.trim();if(!t)return;S.diary.unshift({who:+$('#dWho').value,text:t,at:stamp()})}
+ if(id==='fC'){const t=$('#cTxt').value.trim();if(!t)return;S.capsules.unshift({who:+$('#cWho').value,text:t,date:$('#cDate').value})}
+ if(id==='fM'){S.meet=$('#mDate').value}
+ if(id==='fF'){const a=Math.round(+$('#fAmt').value);if(!a)return;S.fund.unshift({note:$('#fNote').value.trim(),amt:a,at:stamp()})}
+ save();rerender()});
+$('#shB').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;S[d.dataset.del].splice(+d.dataset.i,1);save();rerender()});
+$('#shB').addEventListener('change',e=>{const m=e.target.dataset.mem;if(m!==undefined){S.members[+m]=e.target.value.trim()||`成員 ${'ABCD'[+m]}`;save()}});
+hud();
+}
+</script>
+</body>
+</html>

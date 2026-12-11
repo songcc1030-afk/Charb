@@ -17,7 +17,16 @@ service cloud.firestore {
     match /config/{id}   { allow read, write: if member(); }
     match /diary/{id}    { allow read, delete: if member();
                            allow create, update: if member() && request.resource.data.text is string && request.resource.data.text.size() < 20000; }
-    match /fund/{id}     { allow read, write: if member(); }
+    match /memories/{id} { allow read, write: if member(); }
+    // 聚會日期投票
+    match /dates/{id}    { allow read, write: if member(); }
+    // 照片（已在手機上壓縮成 JPEG，每張約 200KB 以內）
+    match /photos/{id} {
+      allow get, delete: if member();
+      allow create: if member() && request.resource.data.data is string
+        && request.resource.data.data.matches('^data:image/jpeg;base64,.*')
+        && request.resource.data.data.size() < 800000;
+    }
     match /capsules/{id} { allow read, write: if member(); }
     // 時光膠囊的內容：到開封日之前，連成員也讀不到
     match /capsuleText/{id} {

@@ -86,6 +86,17 @@ textarea{min-height:96px;resize:vertical}
 .go:disabled{opacity:.5}
 .login{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#2b2540cc;padding:20px}.login[hidden]{display:none}
 .lcard{background:var(--card);border-radius:24px;padding:24px;text-align:center;max-width:320px}.lcard svg{width:140px}.lcard h2{margin:4px 0;font-size:26px}.lcard p{margin:0;color:var(--soft);font-size:14px}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.pics img,.mcard img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--line);cursor:zoom-in;display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mcard{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}.mcard img{aspect-ratio:4/3;border-radius:0}.mcard>div{padding:8px 10px}.mcard p{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
+.badge{font-size:12px;border-radius:99px;padding:2px 8px;background:light-dark(#f4efff,#2d2550);color:var(--acc);white-space:nowrap;align-self:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.chips button{min-height:40px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font:500 15px "Noto Sans TC";cursor:pointer}.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.list li.best{border-color:var(--acc);background:light-dark(#f8f4ff,#2a2348)}.list .row .go{margin-top:8px;flex:0 0 auto}.list .row .badge{flex:0 0 auto;margin-top:8px;padding:6px 12px}
+.thumbs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+details{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px 12px}details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+input[type=file]{padding:8px;font-size:14px}
+.pop,.lb{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#1b1630e0;padding:20px}.pop[hidden],.lb[hidden]{display:none}
+.pcard{background:var(--card);border-radius:24px;padding:20px;max-width:340px;width:100%;text-align:center}.pcard h2{margin:0;font-size:24px}.pk{margin:0 0 4px;color:var(--soft);font-size:14px}.pcard img{width:100%;max-height:48vh;object-fit:cover;border-radius:16px;margin:12px 0 4px;background:var(--line);cursor:zoom-in}.pcard #popS{margin:0 0 4px}
+.lb{cursor:zoom-out}.lb img{max-width:100%;max-height:100%;border-radius:12px}
 .empty{color:var(--soft);font-size:14px;text-align:center;padding:14px}
 </style>
 </head>
@@ -95,7 +106,7 @@ textarea{min-height:96px;resize:vertical}
   <div class="chip" title="資料同步狀態"><span class="dot" id="hSyncD"></span><small id="hSyncT">讀取中…</small></div>
   <div class="chip" title="團隊成員"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-2 8 9-12h-7z" fill="#58c26a"/></svg><span id="hMem">4/4</span> <small>成員</small></div>
   <div class="chip" title="日記篇數"><svg viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z" fill="#f27a9c"/></svg><span id="hDia">0</span> <small>日記</small></div>
-  <div class="chip" title="聚會基金"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="#f2b632"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">$</text></svg><span id="hFund">0</span> <small>基金</small></div>
+  <div class="chip" title="回憶金庫收藏數"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="#f2b632"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">★</text></svg><span id="hFund">0</span> <small>回憶</small></div>
  </div>
  <div class="map"><svg id="island" viewBox="0 50 400 560" role="img" aria-label="CharB本島地圖"></svg></div>
  <div class="dock">
@@ -106,6 +117,8 @@ textarea{min-height:96px;resize:vertical}
  <div class="toast" id="toast" role="status"></div>
  <div class="hint" id="hint">點擊建築，小魔女會飛過去</div>
  <div class="login" id="login" hidden><div class="lcard"><svg viewBox="0 0 200 220" aria-hidden="true"><use href="#witch"/></svg><h2>CharB本島</h2><p>只有四位島民的 Google 帳號可以進入</p><button class="go" id="loginBtn">用 Google 登入</button></div></div>
+ <div class="pop" id="pop" hidden><div class="pcard"><p class="pk">回憶金庫跳出了一張照片</p><h2 id="popT"></h2><img id="popImg" alt="回憶照片"><p id="popS"></p><div class="row"><button class="go alt" id="popX">關閉</button><button class="go" id="popGo">去回憶金庫</button></div></div></div>
+ <div class="lb" id="lb" hidden><img id="lbImg" alt="放大的照片"></div>
  <section class="sheet" id="sheet" aria-live="polite">
   <div class="sh-h"><div class="ico" id="shIco"></div><div><h2 id="shT"></h2><p id="shS"></p></div><button class="x" id="shX" aria-label="關閉">×</button></div>
   <div class="sh-b" id="shB"></div>
@@ -156,8 +169,8 @@ textarea{min-height:96px;resize:vertical}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='fantrance-v1';
-const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],fund:[],meet:''});
-const LISTS=['diary','capsules','fund'];
+const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],memories:[],dates:[],meet:''});
+const LISTS=['diary','capsules','memories','dates'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let S=fresh(),mode='local',db=null,cfgReady=false,cfgQ=Promise.resolve();
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S={...fresh(),...o};LISTS.forEach(k=>S[k]=(S[k]||[]).map(x=>({id:uid(),ts:0,...x})))}catch(e){S=fresh()}
@@ -169,8 +182,7 @@ const today=()=>local(ymd(new Date()));
 const stamp=()=>{const d=new Date();return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const num=v=>Number.isFinite(+v)?+v:0;
 const who=i=>S.members[num(i)]??'';
-const total=()=>S.fund.reduce((a,f)=>a+num(f.amt),0);
-function hud(){$('#hDia').textContent=S.diary.length;$('#hFund').textContent=total().toLocaleString();$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
+function hud(){$('#hDia').textContent=S.diary.length;$('#hFund').textContent=S.memories.length;$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3600)}
 function sync(t,c){$('#hSyncT').textContent=t;$('#hSyncD').style.background=c}
 function fail(e){const c=e&&e.code;toast(c==='permission-denied'?'這個帳號不在成員名單裡，請島主把你的 Gmail 加進規則':c==='invalid_argument'?'沒有寫入權限：請島主在分享選單把你設為「編輯者」':c==='quota_exceeded'||c==='resource-exhausted'?'資料庫已滿，請刪掉一些舊資料':'暫時連不上，請再試一次')}
@@ -178,13 +190,41 @@ let be=null;const capText={};
 async function addItem(k,o){o.ts=Date.now();
  if(be){try{await be.add(k,o);return true}catch(e){fail(e);return false}}
  S[k].unshift({id:uid(),...o});saveLocal();changed();return true}
-async function delItem(k,id){
- if(be){try{await be.del(k,id)}catch(e){fail(e)}return}
- S[k]=S[k].filter(x=>x.id!==id);saveLocal();changed()}
+async function delItem(k,id){const x=S[k].find(y=>y.id===id),ims=x?[...(Array.isArray(x.imgs)?x.imgs:[]),x.img].filter(okId):[];
+ if(be){try{await be.del(k,id);ims.forEach(dropImg)}catch(e){fail(e)}return}
+ S[k]=S[k].filter(y=>y.id!==id);ims.forEach(dropImg);saveLocal();changed()}
 function saveCfg(){
  if(be){if(!cfgReady){toast('還在讀取共享資料，請稍等再改');return}
   const body={members:[...S.members],meet:S.meet};cfgQ=cfgQ.then(()=>be.cfg(body)).catch(fail)}
  else saveLocal();changed()}
+/* ---------- 照片與投票 ---------- */
+const imgCache={},LIMG='charb-img-';
+const okId=s=>typeof s==='string'&&/^[\w-]{1,64}$/.test(s);
+const pics=ids=>{ids=Array.isArray(ids)?ids.filter(okId).slice(0,4):[];return ids.length?`<div class="pics">${ids.map(i=>`<img data-img="${esc(i)}" alt="日記照片">`).join('')}</div>`:''};
+const voters=x=>Object.entries(x.votes&&typeof x.votes==='object'?x.votes:{}).filter(([k,v])=>v===true&&/^[0-3]$/.test(k)).map(([k])=>+k);
+let meIdx=0,memF='全部';try{meIdx=Math.min(3,Math.max(0,+(localStorage.getItem('charb-me')||0)||0))}catch(e){}
+async function shrink(file){const url=URL.createObjectURL(file);try{
+ const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+ let side=1280,q=.82,out='';
+ for(let t=0;t<10;t++){const s=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  out=c.toDataURL('image/jpeg',q);if(out.length<230000)return out;if(q>.6)q-=.1;else side=Math.round(side*.8)}
+ return out}finally{URL.revokeObjectURL(url)}}
+async function putImg(data){if(be)return be.putImg(data);const id=uid();localStorage.setItem(LIMG+id,data);imgCache[id]=data;return id}
+async function getImg(id){if(imgCache[id])return imgCache[id];let d=null;try{d=be?await be.getImg(id):localStorage.getItem(LIMG+id)}catch(e){}
+ if(typeof d==='string'&&d.startsWith('data:image/'))imgCache[id]=d;return imgCache[id]||null}
+async function dropImg(id){try{if(be)await be.delImg(id);else localStorage.removeItem(LIMG+id)}catch(e){}delete imgCache[id]}
+function hydrate(){document.querySelectorAll('img[data-img]:not([data-l])').forEach(async el=>{el.dataset.l='1';const d=await getImg(el.dataset.img);if(d)el.src=d;else el.alt='（照片讀不到）'})}
+async function upload(files,max){const ids=[];for(const f of [...files].slice(0,max)){ids.push(await putImg(await shrink(f)))}return ids}
+async function vote(id,i,v){if(be){try{await be.vote(id,i,v)}catch(e){fail(e)}return}
+ const d=S.dates.find(x=>x.id===id);if(d){d.votes={...(d.votes||{}),[i]:v};saveLocal();changed()}}
+let popped=false;
+function memPop(){if(popped)return;popped=true;const withImg=S.memories.filter(m=>okId(m.img));if(!withImg.length)return;
+ const t=ymd(new Date());let last='';try{last=localStorage.getItem('charb-pop')||''}catch(e){}if(last===t)return;
+ const same=withImg.filter(m=>String(m.date).slice(5)===t.slice(5)&&String(m.date).slice(0,4)<t.slice(0,4)),pool=same.length?same:withImg,m=pool[Math.floor(Math.random()*pool.length)];
+ try{localStorage.setItem('charb-pop',t)}catch(e){}
+ $('#popT').textContent=same.length?`${num(t.slice(0,4))-num(String(m.date).slice(0,4))} 年前的今天`:'突然想起這一天';
+ $('#popS').textContent=`${m.title||''}・${m.date||''}`;const im=$('#popImg');im.removeAttribute('src');delete im.dataset.l;im.dataset.img=m.img;$('#pop').hidden=false;hydrate()}
 const capOf=c=>typeof c.text==='string'?c.text:capText[c.id];
 
 /* ---------- 島嶼繪製 ---------- */
@@ -228,11 +268,12 @@ const V={
   <div data-live="turn"></div>
   <form id="fD"><label for="dWho">寫的人</label><select id="dWho" class="who">${opts(nextIdx())}</select>
   <label for="dTxt">今天想跟大家說</label><textarea id="dTxt" required placeholder="最近發生的事、想念大家的瞬間、看到的好東西…"></textarea>
+  <label for="dImg">照片（最多 4 張，可不放）</label><input type="file" id="dImg" accept="image/*" multiple><div class="thumbs" id="dPrev"></div>
   <button class="go">放進日記本</button></form>
   <div data-live="list"></div>
   <h3>成員名字</h3><div class="mem">${S.members.map((m,i)=>`<input data-mem="${i}" value="${esc(m)}" aria-label="成員 ${i+1} 名字">`).join('')}</div>`,
   live:{turn:()=>`<div class="turn">接下來輪到 <b>${esc(who(nextIdx()))}</b> 寫日記</div>`,
-   list:()=>`<h3>日記本（${S.diary.length} 篇）</h3>${S.diary.length?`<ul class="list">${S.diary.map(d=>`<li><div class="meta"><b>${esc(who(d.who))}</b><span>${esc(d.at)}</span>${del('diary',d)}</div><p>${esc(d.text)}</p></li>`).join('')}</ul>`:'<p class="empty">日記本還是空的，第一篇由你開始吧。</p>'}`}},
+   list:()=>`<h3>日記本（${S.diary.length} 篇）</h3>${S.diary.length?`<ul class="list">${S.diary.map(d=>`<li><div class="meta"><b>${esc(who(d.who))}</b><span>${esc(d.at)}</span>${del('diary',d)}</div><p>${esc(d.text)}</p>${pics(d.imgs)}</li>`).join('')}</ul>`:'<p class="empty">日記本還是空的，第一篇由你開始吧。</p>'}`}},
  tower:{t:'時光塔',s:'寫給一年後的彼此，到期才能打開',body:()=>{const nx=new Date(today());nx.setFullYear(nx.getFullYear()+1);return `
   <div class="tip">像 DNA 一樣把我們綁在一起的地方。今年聚會時寫下來，<b>明年聚會那天</b>才會解鎖。</div>
   <form id="fC"><div class="row"><div><label for="cWho">寫的人</label><select id="cWho" class="who">${opts(0)}</select></div><div><label for="cDate">開封日</label><input type="date" id="cDate" value="${esc(S.meet&&local(S.meet)>today()?S.meet:ymd(nx))}" required></div></div>
@@ -241,16 +282,32 @@ const V={
   live:{list:()=>`<h3>膠囊（${S.capsules.length}）</h3>${S.capsules.length?`<ul class="list">${S.capsules.map(c=>{const open=local(c.date)<=today();return `<li><div class="meta"><b>${esc(who(c.who))}</b><span>${open?'已開封':'封存至 '+esc(c.date)}</span>${del('capsules',c)}</div><p>${open?esc(capOf(c)??''):'還沒到開封日，再等等。'}</p></li>`}).join('')}</ul>`:'<p class="empty">還沒有膠囊。</p>'}`}},
  cottage:{t:'聚會小屋',s:'一年一次的聚會，從這裡開始規劃',body:()=>`
   <div data-live="count"></div>
-  <form id="fM"><label for="mDate">下次聚會日期</label><div class="row"><input type="date" id="mDate" value="${esc(S.meet)}"><button class="go" style="margin:0;flex:0 0 auto">設定</button></div></form>
-  <h3>這棟還可以放</h3><div class="tip">地點與時間投票、當天行程表、每個人的「今年最想做的一件事」清單。這次也很適合在門口掛一個<b>婚禮祝福牆</b>，讓大家留言給新人。</div>`,
-  live:{count:()=>{const d=S.meet?Math.round((local(S.meet)-today())/864e5):null;return `<div style="text-align:center;padding:8px 0">${d===null?'<p class="empty">還沒定下次聚會的日子</p>':d>0?`<div class="big">${d}</div><div>天後見面</div>`:d===0?'<div class="big">今天</div><div>就是聚會日！</div>':`<div class="big">${-d}</div><div>天前剛聚過，該約下一次了</div>`}</div>`}}},
- bank:{t:'回憶金庫',s:'共同基金帳本，之後再加上年度相簿',body:()=>`
-  <div data-live="sum"></div>
-  <form id="fF"><div class="row"><div><label for="fNote">項目</label><input id="fNote" required placeholder="例：2026 聚會餐費"></div><div><label for="fAmt">金額（支出填負數）</label><input id="fAmt" type="number" inputmode="numeric" required></div></div><button class="go">記一筆</button></form>
-  <div data-live="list"></div>
-  <h3>之後要加</h3><div class="tip">每年一個<b>相簿房間</b>：2023、2024、2025、2026… 點進去看那年的合照，像博物館一樣一間一間逛。</div>`,
-  live:{sum:()=>`<div style="text-align:center"><div class="big">${total().toLocaleString()}</div><div>目前聚會基金</div></div>`,
-   list:()=>`<h3>帳本</h3>${S.fund.length?`<ul class="list">${S.fund.map(f=>{const a=num(f.amt);return `<li><div class="meta"><b>${esc(f.note)}</b><span class="amt ${a<0?'neg':'pos'}">${a>0?'+':''}${a.toLocaleString()}</span>${del('fund',f)}</div><div class="meta">${esc(f.at)}</div></li>`}).join('')}</ul>`:'<p class="empty">還沒有任何一筆。</p>'}`}},
+  <h3>投票選聚會日期</h3>
+  <div class="row"><div><label for="meSel">我是</label><select id="meSel" class="who">${opts(meIdx)}</select></div></div>
+  <div data-live="poll"></div>
+  <form id="fV"><label for="vDate">提一個候選日期</label><div class="row"><input type="date" id="vDate" required><button class="go" style="margin:0;flex:0 0 auto">加入投票</button></div></form>
+  <details><summary>直接設定聚會日期</summary>
+  <form id="fM"><div class="row"><input type="date" id="mDate" value="${esc(S.meet)}" aria-label="下次聚會日期"><button class="go" style="margin:0;flex:0 0 auto">設定</button></div></form></details>
+  <h3>這棟還可以放</h3><div class="tip">地點投票、當天行程表、每個人的「今年最想做的一件事」清單。這次也很適合在門口掛一個<b>婚禮祝福牆</b>，讓大家留言給新人。</div>`,
+  live:{count:()=>{const d=S.meet?Math.round((local(S.meet)-today())/864e5):null;return `<div style="text-align:center;padding:8px 0">${d===null?'<p class="empty">還沒定下次聚會的日子，先投票吧</p>':d>0?`<div class="big">${d}</div><div>天後見面（${esc(S.meet)}）</div>`:d===0?'<div class="big">今天</div><div>就是聚會日！</div>':`<div class="big">${-d}</div><div>天前剛聚過，該約下一次了</div>`}</div>`},
+   poll:()=>{const L=[...S.dates].filter(x=>typeof x.date==='string').sort((a,b)=>a.date<b.date?-1:1);if(!L.length)return '<p class="empty">還沒有候選日期，在下面提一個。</p>';
+    const max=Math.max(...L.map(x=>voters(x).length));
+    return `<ul class="list">${L.map(x=>{const v=voters(x),mine=v.includes(meIdx),past=local(x.date)<today();return `<li class="${v.length&&v.length===max?'best':''}"><div class="meta"><b>${esc(x.date)}（週${'日一二三四五六'[local(x.date).getDay()]}）</b><span>${v.length} 票${v.length===4?'・全員可以':''}</span>${del('dates',x)}</div>
+     <div class="meta">${v.length?v.map(i=>esc(who(i))).join('、'):'還沒有人投'}${past?'・已過期':''}</div>
+     <div class="row"><button class="go${mine?' alt':''}" data-vote="${esc(x.id)}">${mine?'取消我的票':'我可以'}</button>${S.meet===x.date?'<span class="badge">已定案</span>':`<button class="go alt" data-pick="${esc(x.date)}">就這天</button>`}</div></li>`}).join('')}</ul>`}}},
+ bank:{t:'回憶金庫',s:'大家過往的成果與回憶照片',body:()=>`
+  <div class="chips" role="group" aria-label="篩選">${['全部','回憶','成果'].map(k=>`<button data-mf="${k}" class="${memF===k?'on':''}">${k}</button>`).join('')}</div>
+  <details${S.memories.length?'':' open'}><summary>收藏一個回憶或成果</summary>
+  <form id="fR"><div class="row"><div><label for="rKind">類型</label><select id="rKind"><option>回憶</option><option>成果</option></select></div><div><label for="rDate">日期</label><input type="date" id="rDate" value="${ymd(new Date())}" required></div></div>
+  <label for="rTitle">標題</label><input id="rTitle" required placeholder="例：2023 第一次一起去墾丁">
+  <label for="rNote">說明（可不寫）</label><textarea id="rNote" style="min-height:64px"></textarea>
+  <div class="row"><div><label for="rWho">收藏的人</label><select id="rWho" class="who">${opts(meIdx)}</select></div><div><label for="rImg">照片</label><input type="file" id="rImg" accept="image/*"></div></div>
+  <div class="thumbs" id="rPrev"></div><button class="go">放進金庫</button></form></details>
+  <div data-live="list"></div>`,
+  live:{list:()=>{const L=S.memories.filter(m=>memF==='全部'||m.kind===memF).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+   if(!L.length)return '<p class="empty">金庫還是空的。把以前的合照、一起完成的作品放進來吧。</p>';
+   const ys=[...new Set(L.map(m=>String(m.date).slice(0,4)))];
+   return ys.map(y=>`<h3>${esc(y)}</h3><div class="grid">${L.filter(m=>String(m.date).slice(0,4)===y).map(m=>`<div class="mcard">${m.img?`<img data-img="${esc(m.img)}" alt="${esc(m.title)}">`:''}<div><div class="meta"><span class="badge">${esc(m.kind)}</span>${del('memories',m)}</div><b>${esc(m.title)}</b><div class="meta">${esc(m.date)}・${esc(who(m.who))}</div>${m.note?`<p>${esc(m.note)}</p>`:''}</div></div>`).join('')}</div>`).join('')}}},
  me:{t:'小魔女（名字待定）',s:'CharB本島的主角',body:()=>`
   <svg viewBox="0 0 200 220" style="width:160px;display:block;margin:0 auto" aria-hidden="true"><use href="#witch"/></svg>
   <div class="tip">原本那隻水藍色小鳥，換上了<b>黑魔女的尖帽、斗篷和紫色領結</b>。頭上的 DNA 小芽還在，從帽尖長出來。點地圖上的建築，她會飛過去幫你開門。</div>
@@ -264,7 +321,7 @@ function paint(){if(!cur)return;const v=V[cur];
  document.querySelectorAll('#shB [data-live]').forEach(el=>el.innerHTML=v.live[el.dataset.live]());
  document.querySelectorAll('#shB select.who option').forEach(o=>o.textContent=who(o.value));
  document.querySelectorAll('#shB [data-mem]').forEach(i=>{if(i!==document.activeElement)i.value=who(i.dataset.mem)});
- const m=$('#mDate');if(m&&m!==document.activeElement)m.value=S.meet}
+ const m=$('#mDate');if(m&&m!==document.activeElement)m.value=S.meet;hydrate()}
 function changed(){hud();paint()}
 function open(k){cur=k;const v=V[k],c=ICO[k];$('#shT').textContent=v.t;$('#shS').textContent=v.s;
  $('#shIco').style.background=c[0];$('#shIco').innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26"><polygon points="12,3 21,9 18,20 6,20 3,9" fill="${c[1]}"/></svg>`;
@@ -277,15 +334,33 @@ $('#dDiary').onclick=()=>fly('tree');$('#dMeet').onclick=()=>fly('cottage');$('#
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#shX').click()});
 $('#shB').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,id=f.id,btn=f.querySelector('.go');
  if(id==='fM'){S.meet=$('#mDate').value;saveCfg();return}
- let k,o,clr;
- if(id==='fD'){const t=$('#dTxt').value.trim();if(!t)return;k='diary';o={who:+$('#dWho').value,text:t,at:stamp()};clr=['#dTxt']}
+ if(id==='fV'){const d=$('#vDate').value;if(!d)return;if(S.dates.some(x=>x.date===d)){toast('這個日期已經在投票裡了');return}
+  btn.disabled=true;if(await addItem('dates',{date:d,by:meIdx,votes:{[meIdx]:true}}))$('#vDate').value='';btn.disabled=false;return}
+ let k,o,clr,files=[],max=0;
+ if(id==='fD'){const t=$('#dTxt').value.trim();if(!t)return;k='diary';o={who:+$('#dWho').value,text:t,at:stamp()};clr=['#dTxt','#dImg'];files=$('#dImg').files;max=4}
  if(id==='fC'){const t=$('#cTxt').value.trim();if(!t)return;k='capsules';o={who:+$('#cWho').value,text:t,date:$('#cDate').value};clr=['#cTxt']}
- if(id==='fF'){const a=Math.round(+$('#fAmt').value);if(!a)return;k='fund';o={note:$('#fNote').value.trim(),amt:a,at:stamp()};clr=['#fNote','#fAmt']}
+ if(id==='fR'){const t=$('#rTitle').value.trim();if(!t)return;k='memories';o={kind:$('#rKind').value==='成果'?'成果':'回憶',title:t,note:$('#rNote').value.trim(),date:$('#rDate').value,who:+$('#rWho').value,at:stamp()};clr=['#rTitle','#rNote','#rImg'];files=$('#rImg').files;max=1}
  if(!k)return;btn.disabled=true;
- if(await addItem(k,o)){clr.forEach(s=>{const el=f.querySelector(s);if(el)el.value=''});if(k==='diary'){const s=$('#dWho');if(s)s.value=String(nextIdx())}toast('已存好')}
+ try{if(files.length){toast('照片處理中…');const ids=await upload(files,max);if(k==='diary')o.imgs=ids;else o.img=ids[0]}}
+ catch(err){toast(be?'照片上傳失敗，請再試一次':'這台手機的空間不夠存照片了');btn.disabled=false;return}
+ if(await addItem(k,o)){clr.forEach(s=>{const el=f.querySelector(s);if(el)el.value=''});f.querySelectorAll('.thumbs').forEach(t=>t.innerHTML='');
+  if(k==='diary'){const s=$('#dWho');if(s)s.value=String(nextIdx())}toast('已存好')}
  btn.disabled=false});
-$('#shB').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)delItem(d.dataset.del,d.dataset.id)});
-$('#shB').addEventListener('change',e=>{const m=e.target.dataset.mem;if(m!==undefined){S.members[+m]=e.target.value.trim()||`成員 ${'ABCD'[+m]}`;saveCfg()}});
+$('#shB').addEventListener('click',e=>{const t=e.target;
+ const d=t.closest('[data-del]');if(d){if(d.dataset.del==='dates'||confirmDel(d))delItem(d.dataset.del,d.dataset.id);return}
+ const v=t.closest('[data-vote]');if(v){const x=S.dates.find(y=>y.id===v.dataset.vote);if(x)vote(x.id,meIdx,!voters(x).includes(meIdx));return}
+ const p=t.closest('[data-pick]');if(p){S.meet=p.dataset.pick;saveCfg();toast('聚會日期定在 '+S.meet);return}
+ const mf=t.closest('[data-mf]');if(mf){memF=mf.dataset.mf;document.querySelectorAll('[data-mf]').forEach(b=>b.classList.toggle('on',b===mf));paint();return}
+ if(t.matches('img[src]'))showLb(t.src)});
+const confirmDel=b=>{if(b.dataset.armed){return true}b.dataset.armed='1';b.textContent='再按一次刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='刪除'}},3000);return false};
+$('#shB').addEventListener('change',e=>{const t=e.target,m=t.dataset.mem;
+ if(m!==undefined){S.members[+m]=t.value.trim()||`成員 ${'ABCD'[+m]}`;saveCfg()}
+ if(t.id==='meSel'){meIdx=+t.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(e){}paint()}
+ if(t.type==='file'){const pv=t.closest('form').querySelector('.thumbs');pv.innerHTML='';[...t.files].slice(0,t.multiple?4:1).forEach(f=>{const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(f);pv.append(i)});if(t.multiple&&t.files.length>4)toast('最多 4 張，只會放前 4 張')}});
+const showLb=src=>{$('#lbImg').src=src;$('#lb').hidden=false};
+$('#lb').onclick=()=>{$('#lb').hidden=true;$('#lbImg').removeAttribute('src')};
+$('#popX').onclick=()=>{$('#pop').hidden=true};$('#popGo').onclick=()=>{$('#pop').hidden=true;fly('bank')};
+$('#popImg').onclick=e=>{if(e.target.src)showLb(e.target.src)};
 hud();
 
 /* ---------- 安裝成 App ---------- */
@@ -303,9 +378,11 @@ const onCfg=(v,fromCache,ok,m)=>{v=v||{};S.members=Array.isArray(v.members)&&v.m
  S.meet=typeof v.meet==='string'?v.meet:'';if(!fromCache)cfgReady=true;ok(m);changed()};
 async function startClaude(){let d=null;try{d=await window.claude.use('db')}catch(e){}
  if(!d)return false;db=d;mode='shared';S=fresh();changed();sync('連線中…','#f2b632');const {ok,err}=ok0();
- be={add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b)};
+ be={add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b),
+  putImg:async d=>{const r=db.collection('photos').doc();await r.set({data:d});return r.id},getImg:async id=>{const x=await db.doc('photos/'+id).get();return x.exists?x.data().data:null},
+  delImg:id=>db.doc('photos/'+id).delete(),vote:(id,i,v)=>db.doc('dates/'+id).update({votes:{[i]:v}})};
  db.doc('config/main').onSnapshot(s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err);
- LISTS.forEach(k=>db.collection(k).orderBy('ts','desc').onSnapshot(q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed()},err));
+ LISTS.forEach(k=>db.collection(k).orderBy('ts','desc').onSnapshot(q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();if(k==='memories'&&!q.metadata.fromCache)memPop()},err));
  return true}
 async function startFirebase(cfg){sync('連線中…','#f2b632');
  const B='https://www.gstatic.com/firebasejs/10.12.2/';
@@ -321,16 +398,18 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
     const ref=F.doc(F.collection(fs,'capsules')),{text,...meta}=o;
     await F.setDoc(F.doc(fs,'capsuleText',ref.id),{text,openAt:F.Timestamp.fromDate(local(o.date))});await F.setDoc(ref,meta)},
    del:async(k,id)=>{await F.deleteDoc(F.doc(fs,k,id));if(k==='capsules')await F.deleteDoc(F.doc(fs,'capsuleText',id))},
-   cfg:b=>F.setDoc(F.doc(fs,'config','main'),b)};
+   cfg:b=>F.setDoc(F.doc(fs,'config','main'),b),
+   putImg:async d=>{const r=F.doc(F.collection(fs,'photos'));await F.setDoc(r,{data:d});return r.id},getImg:async id=>{const x=await F.getDoc(F.doc(fs,'photos',id));return x.exists()?x.data().data:null},
+   delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v})};
   subs.push(F.onSnapshot(F.doc(fs,'config','main'),{includeMetadataChanges:false},s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err));
-  LISTS.forEach(k=>subs.push(F.onSnapshot(F.query(F.collection(fs,k),F.orderBy('ts','desc')),q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();
+  LISTS.forEach(k=>subs.push(F.onSnapshot(F.query(F.collection(fs,k),F.orderBy('ts','desc')),q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();if(k==='memories'&&!q.metadata.fromCache)memPop();
    if(k==='capsules')S.capsules.forEach(c=>{if(capText[c.id]===undefined&&local(c.date)<=today()){capText[c.id]='開封中…';
     F.getDoc(F.doc(fs,'capsuleText',c.id)).then(d=>{capText[c.id]=d.exists()?String(d.data().text??''):'（找不到內容）';changed()}).catch(()=>{delete capText[c.id]})}})},err)))})}
 (async()=>{
  if(inClaude&&await startClaude())return;
  const cfg=window.CHARB_FIREBASE;
  if(cfg&&cfg.apiKey){try{await startFirebase(cfg)}catch(e){sync('連線失敗','#e2534d');toast('資料庫載入失敗，請檢查網路')}return}
- sync('本機模式','#b7aed6')})();
+ sync('本機模式','#b7aed6');setTimeout(memPop,1200)})();
 }
 </script>
 </body>

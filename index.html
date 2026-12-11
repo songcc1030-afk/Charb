@@ -97,6 +97,7 @@ input[type=file]{padding:8px;font-size:14px}
 .pop,.lb{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#1b1630e0;padding:20px}.pop[hidden],.lb[hidden]{display:none}
 .pcard{background:var(--card);border-radius:24px;padding:20px;max-width:340px;width:100%;text-align:center}.pcard h2{margin:0;font-size:24px}.pk{margin:0 0 4px;color:var(--soft);font-size:14px}.pcard img{width:100%;max-height:48vh;object-fit:cover;border-radius:16px;margin:12px 0 4px;background:var(--line);cursor:zoom-in}.pcard #popS{margin:0 0 4px}
 .lb{cursor:zoom-out}.lb img{max-width:100%;max-height:100%;border-radius:12px}
+.lerr{color:var(--acc2)!important;font-size:14px;margin-top:10px!important;overflow-wrap:anywhere}
 .empty{color:var(--soft);font-size:14px;text-align:center;padding:14px}
 </style>
 </head>
@@ -116,7 +117,7 @@ input[type=file]{padding:8px;font-size:14px}
  <button class="me" id="meBtn" aria-label="主角介紹"><svg viewBox="20 0 160 160"><use href="#witch"/></svg></button>
  <div class="toast" id="toast" role="status"></div>
  <div class="hint" id="hint">點擊建築，小魔女會飛過去</div>
- <div class="login" id="login" hidden><div class="lcard"><svg viewBox="0 0 200 220" aria-hidden="true"><use href="#witch"/></svg><h2>CharB本島</h2><p>只有四位島民的 Google 帳號可以進入</p><button class="go" id="loginBtn">用 Google 登入</button></div></div>
+ <div class="login" id="login" hidden><div class="lcard"><svg viewBox="0 0 200 220" aria-hidden="true"><use href="#witch"/></svg><h2>CharB本島</h2><p>只有四位島民的 Google 帳號可以進入</p><button class="go" id="loginBtn">用 Google 登入</button><p class="lerr" id="loginErr" role="alert"></p></div></div>
  <div class="pop" id="pop" hidden><div class="pcard"><p class="pk">回憶金庫跳出了一張照片</p><h2 id="popT"></h2><img id="popImg" alt="回憶照片"><p id="popS"></p><div class="row"><button class="go alt" id="popX">關閉</button><button class="go" id="popGo">去回憶金庫</button></div></div></div>
  <div class="lb" id="lb" hidden><img id="lbImg" alt="放大的照片"></div>
  <section class="sheet" id="sheet" aria-live="polite">
@@ -388,7 +389,17 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
  const B='https://www.gstatic.com/firebasejs/10.12.2/';
  const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
  const app=initializeApp(cfg),auth=A.getAuth(app),fs=F.getFirestore(app),prov=new A.GoogleAuthProvider();
- $('#loginBtn').onclick=()=>A.signInWithPopup(auth,prov).catch(e=>{if(/popup|environment/.test(e.code||''))A.signInWithRedirect(auth,prov);else toast('登入失敗，請再試一次')});
+ const authMsg=e=>{const c=(e&&e.code)||'';return ({
+  'auth/unauthorized-domain':'登入失敗：Firebase「授權網域」還沒加入 '+location.hostname,
+  'auth/operation-not-allowed':'登入失敗：Firebase 的 Google 登入還沒「啟用」',
+  'auth/configuration-not-found':'登入失敗：Firebase 的 Authentication 還沒按「開始使用」',
+  'auth/network-request-failed':'登入失敗：網路連不上，請換個網路再試',
+  'auth/popup-closed-by-user':'登入視窗被關掉了，請再按一次',
+  'auth/cancelled-popup-request':'登入視窗被關掉了，請再按一次',
+  'auth/user-disabled':'這個 Google 帳號在 Firebase 被停用了'})[c]||('登入失敗（'+(c||String(e&&e.message||e))+'），請截圖給島主')};
+ const showAuthErr=e=>{const m=authMsg(e);$('#loginErr').textContent=m;toast(m)};
+ A.getRedirectResult(auth).catch(showAuthErr);
+ $('#loginBtn').onclick=()=>{$('#loginErr').textContent='';A.signInWithPopup(auth,prov).catch(e=>{const c=(e&&e.code)||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')A.signInWithRedirect(auth,prov).catch(showAuthErr);else showAuthErr(e)})};
  $('#shB').addEventListener('click',e=>{if(e.target.id==='logout')A.signOut(auth)});
  let subs=[];
  A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];be=null;cfgReady=false;S=fresh();changed();

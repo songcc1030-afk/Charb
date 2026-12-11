@@ -1,5 +1,5 @@
 // 讓 CharB本島 可以安裝成 App，沒網路時也能打開島嶼畫面。資料庫的連線不經過這裡。
-const CACHE = 'charb-v2';
+const CACHE = 'charb-v3';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

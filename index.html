@@ -6,6 +6,14 @@
 <title>CharB本島</title>
 <meta name="claude:search" content="一座低多邊形風格的漂浮小島，主角是一隻戴著尖帽、披著斗篷的黑魔女小鳥。點擊島上的樹屋、聚會小屋、回憶金庫與時光塔，小鳥會飛過去並打開對應功能：交換日記、聚會倒數、共同基金帳本與時光膠囊，受邀的成員會看到彼此寫的內容。像一款手機養成遊戲的主畫面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CharB本島">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 溫柔、好玩，像老朋友一年一次的聚會，遊戲主畫面的口吻
@@ -76,6 +84,8 @@ textarea{min-height:96px;resize:vertical}
 .toast{position:absolute;left:50%;top:64px;transform:translate(-50%,-20px);opacity:0;background:#2b2540;color:#fff;font-size:14px;padding:10px 16px;border-radius:14px;z-index:7;pointer-events:none;transition:.3s;max-width:90%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .go:disabled{opacity:.5}
+.login{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:#2b2540cc;padding:20px}.login[hidden]{display:none}
+.lcard{background:var(--card);border-radius:24px;padding:24px;text-align:center;max-width:320px}.lcard svg{width:140px}.lcard h2{margin:4px 0;font-size:26px}.lcard p{margin:0;color:var(--soft);font-size:14px}
 .empty{color:var(--soft);font-size:14px;text-align:center;padding:14px}
 </style>
 </head>
@@ -95,6 +105,7 @@ textarea{min-height:96px;resize:vertical}
  <button class="me" id="meBtn" aria-label="主角介紹"><svg viewBox="20 0 160 160"><use href="#witch"/></svg></button>
  <div class="toast" id="toast" role="status"></div>
  <div class="hint" id="hint">點擊建築，小魔女會飛過去</div>
+ <div class="login" id="login" hidden><div class="lcard"><svg viewBox="0 0 200 220" aria-hidden="true"><use href="#witch"/></svg><h2>CharB本島</h2><p>只有四位島民的 Google 帳號可以進入</p><button class="go" id="loginBtn">用 Google 登入</button></div></div>
  <section class="sheet" id="sheet" aria-live="polite">
   <div class="sh-h"><div class="ico" id="shIco"></div><div><h2 id="shT"></h2><p id="shS"></p></div><button class="x" id="shX" aria-label="關閉">×</button></div>
   <div class="sh-b" id="shB"></div>
@@ -139,6 +150,7 @@ textarea{min-height:96px;resize:vertical}
  </defs>
 </svg>
 
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -161,17 +173,19 @@ const total=()=>S.fund.reduce((a,f)=>a+num(f.amt),0);
 function hud(){$('#hDia').textContent=S.diary.length;$('#hFund').textContent=total().toLocaleString();$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3600)}
 function sync(t,c){$('#hSyncT').textContent=t;$('#hSyncD').style.background=c}
-function fail(e){const c=e&&e.code;toast(c==='invalid_argument'?'沒有寫入權限：請島主在分享選單把你設為「編輯者」':c==='quota_exceeded'?'共享資料庫已滿，請刪掉一些舊資料':'暫時連不上，請再試一次')}
+function fail(e){const c=e&&e.code;toast(c==='permission-denied'?'這個帳號不在成員名單裡，請島主把你的 Gmail 加進規則':c==='invalid_argument'?'沒有寫入權限：請島主在分享選單把你設為「編輯者」':c==='quota_exceeded'||c==='resource-exhausted'?'資料庫已滿，請刪掉一些舊資料':'暫時連不上，請再試一次')}
+let be=null;const capText={};
 async function addItem(k,o){o.ts=Date.now();
- if(mode==='shared'){try{await db.collection(k).add(o);return true}catch(e){fail(e);return false}}
+ if(be){try{await be.add(k,o);return true}catch(e){fail(e);return false}}
  S[k].unshift({id:uid(),...o});saveLocal();changed();return true}
 async function delItem(k,id){
- if(mode==='shared'){try{await db.collection(k).doc(id).delete()}catch(e){fail(e)}return}
+ if(be){try{await be.del(k,id)}catch(e){fail(e)}return}
  S[k]=S[k].filter(x=>x.id!==id);saveLocal();changed()}
 function saveCfg(){
- if(mode==='shared'){if(!cfgReady){toast('還在讀取共享資料，請稍等再改');return}
-  const body={members:[...S.members],meet:S.meet};cfgQ=cfgQ.then(()=>db.doc('config/main').set(body)).catch(fail)}
+ if(be){if(!cfgReady){toast('還在讀取共享資料，請稍等再改');return}
+  const body={members:[...S.members],meet:S.meet};cfgQ=cfgQ.then(()=>be.cfg(body)).catch(fail)}
  else saveLocal();changed()}
+const capOf=c=>typeof c.text==='string'?c.text:capText[c.id];
 
 /* ---------- 島嶼繪製 ---------- */
 const G=['#c9dd8a','#a9c96a','#8db556','#76a04a'];
@@ -224,7 +238,7 @@ const V={
   <form id="fC"><div class="row"><div><label for="cWho">寫的人</label><select id="cWho" class="who">${opts(0)}</select></div><div><label for="cDate">開封日</label><input type="date" id="cDate" value="${esc(S.meet&&local(S.meet)>today()?S.meet:ymd(nx))}" required></div></div>
   <label for="cTxt">給未來的話</label><textarea id="cTxt" required placeholder="明年的你們，現在過得好嗎？"></textarea><button class="go">封進時光膠囊</button></form>
   <div data-live="list"></div>`},
-  live:{list:()=>`<h3>膠囊（${S.capsules.length}）</h3>${S.capsules.length?`<ul class="list">${S.capsules.map(c=>{const open=local(c.date)<=today();return `<li><div class="meta"><b>${esc(who(c.who))}</b><span>${open?'已開封':'封存至 '+esc(c.date)}</span>${del('capsules',c)}</div><p>${open?esc(c.text):'還沒到開封日，再等等。'}</p></li>`}).join('')}</ul>`:'<p class="empty">還沒有膠囊。</p>'}`}},
+  live:{list:()=>`<h3>膠囊（${S.capsules.length}）</h3>${S.capsules.length?`<ul class="list">${S.capsules.map(c=>{const open=local(c.date)<=today();return `<li><div class="meta"><b>${esc(who(c.who))}</b><span>${open?'已開封':'封存至 '+esc(c.date)}</span>${del('capsules',c)}</div><p>${open?esc(capOf(c)??''):'還沒到開封日，再等等。'}</p></li>`}).join('')}</ul>`:'<p class="empty">還沒有膠囊。</p>'}`}},
  cottage:{t:'聚會小屋',s:'一年一次的聚會，從這裡開始規劃',body:()=>`
   <div data-live="count"></div>
   <form id="fM"><label for="mDate">下次聚會日期</label><div class="row"><input type="date" id="mDate" value="${esc(S.meet)}"><button class="go" style="margin:0;flex:0 0 auto">設定</button></div></form>
@@ -240,8 +254,10 @@ const V={
  me:{t:'小魔女（名字待定）',s:'CharB本島的主角',body:()=>`
   <svg viewBox="0 0 200 220" style="width:160px;display:block;margin:0 auto" aria-hidden="true"><use href="#witch"/></svg>
   <div class="tip">原本那隻水藍色小鳥，換上了<b>黑魔女的尖帽、斗篷和紫色領結</b>。頭上的 DNA 小芽還在，從帽尖長出來。點地圖上的建築，她會飛過去幫你開門。</div>
-  <h3>資料存在哪裡</h3><div class="tip" data-live="where"></div>`,
-  live:{where:()=>mode==='shared'?'日記、膠囊、帳本都存在這個頁面的<b>共享資料庫</b>，被島主邀請的成員打開就看得到彼此寫的東西。要能寫入，島主需要在分享選單把對方設為「編輯者」。':'現在是<b>本機模式</b>：資料只存在這台裝置的瀏覽器裡。從 Claude 的分享連結打開，才會和大家共享。'}}
+  <h3>資料存在哪裡</h3><div class="tip" data-live="where"></div>
+  <h3>安裝到手機</h3><div data-live="inst"></div>`,
+  live:{where:()=>mode==='firebase'?`存在你們自己的 <b>Firebase</b> 資料庫，只有名單上的四個 Google 帳號能讀寫。時光膠囊的內容在開封日前，連成員也讀不到。<br>目前登入：${esc(fbUser)}<br><button class="go alt" id="logout">登出</button>`:mode==='shared'?'日記、膠囊、帳本都存在這個頁面的<b>共享資料庫</b>，被島主邀請的成員打開就看得到彼此寫的東西。要能寫入，島主需要在分享選單把對方設為「編輯者」。':'現在是<b>本機模式</b>：資料只存在這台裝置的瀏覽器裡。',
+   inst:()=>standalone?'<div class="tip">已經是 App 模式了。</div>':instEvt?'<button class="go" id="install">安裝 CharB本島</button>':/iphone|ipad/i.test(navigator.userAgent)?'<div class="tip">iPhone：用 <b>Safari</b> 打開這個網址，按下方的「分享」，再選「<b>加入主畫面</b>」。</div>':'<div class="tip">Android：用 <b>Chrome</b> 打開，按右上角「⋮」選「<b>安裝應用程式</b>」或「加到主畫面」。</div>'}}
 };
 let cur=null;
 function paint(){if(!cur)return;const v=V[cur];
@@ -272,18 +288,49 @@ $('#shB').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if
 $('#shB').addEventListener('change',e=>{const m=e.target.dataset.mem;if(m!==undefined){S.members[+m]=e.target.value.trim()||`成員 ${'ABCD'[+m]}`;saveCfg()}});
 hud();
 
+/* ---------- 安裝成 App ---------- */
+let instEvt=null,fbUser='';const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;paint()});
+$('#shB').addEventListener('click',async e=>{if(e.target.id==='install'&&instEvt){instEvt.prompt();await instEvt.userChoice.catch(()=>{});instEvt=null;paint()}});
+const inClaude=!!(window.claude&&typeof window.claude.use==='function');
+if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
 /* ---------- 共享資料庫 ---------- */
-(async()=>{let d=null;try{d=window.claude&&typeof window.claude.use==='function'?await window.claude.use('db'):null}catch(e){d=null}
- if(!d){sync('本機模式','#b7aed6');return}
- db=d;mode='shared';S=fresh();changed();sync('連線中…','#f2b632');
- const timer=setTimeout(()=>sync('連不上，可能不是最新','#e2534d'),10000);
- const ok=m=>{if(!m.fromCache){clearTimeout(timer);sync('四人共享中','#58c26a')}};
- const err=e=>{clearTimeout(timer);sync(e&&e.code==='revoked'?'共享已中斷':'讀取失敗','#e2534d')};
- db.doc('config/main').onSnapshot(s=>{const v=s.data()||{};
-  S.members=Array.isArray(v.members)&&v.members.length===4?v.members.map(x=>String(x)):fresh().members;
-  S.meet=typeof v.meet==='string'?v.meet:'';if(!s.metadata.fromCache)cfgReady=true;ok(s.metadata);changed()},err);
+const ok0=()=>{const timer=setTimeout(()=>sync('連不上，可能不是最新','#e2534d'),10000);
+ return {ok:m=>{if(!m.fromCache){clearTimeout(timer);sync('四人共享中','#58c26a')}},
+  err:e=>{clearTimeout(timer);sync(e&&e.code==='permission-denied'?'此帳號沒有權限':e&&e.code==='revoked'?'共享已中斷':'讀取失敗','#e2534d');if(e&&e.code==='permission-denied')fail(e)}}};
+const onCfg=(v,fromCache,ok,m)=>{v=v||{};S.members=Array.isArray(v.members)&&v.members.length===4?v.members.map(x=>String(x)):fresh().members;
+ S.meet=typeof v.meet==='string'?v.meet:'';if(!fromCache)cfgReady=true;ok(m);changed()};
+async function startClaude(){let d=null;try{d=await window.claude.use('db')}catch(e){}
+ if(!d)return false;db=d;mode='shared';S=fresh();changed();sync('連線中…','#f2b632');const {ok,err}=ok0();
+ be={add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b)};
+ db.doc('config/main').onSnapshot(s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err);
  LISTS.forEach(k=>db.collection(k).orderBy('ts','desc').onSnapshot(q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed()},err));
-})();
+ return true}
+async function startFirebase(cfg){sync('連線中…','#f2b632');
+ const B='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+ const app=initializeApp(cfg),auth=A.getAuth(app),fs=F.getFirestore(app),prov=new A.GoogleAuthProvider();
+ $('#loginBtn').onclick=()=>A.signInWithPopup(auth,prov).catch(e=>{if(/popup|environment/.test(e.code||''))A.signInWithRedirect(auth,prov);else toast('登入失敗，請再試一次')});
+ $('#shB').addEventListener('click',e=>{if(e.target.id==='logout')A.signOut(auth)});
+ let subs=[];
+ A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];be=null;cfgReady=false;S=fresh();changed();
+  if(!u){fbUser='';$('#login').hidden=false;sync('請先登入','#b7aed6');return}
+  $('#login').hidden=true;fbUser=u.email||'';mode='firebase';const {ok,err}=ok0();
+  be={add:async(k,o)=>{if(k!=='capsules')return F.addDoc(F.collection(fs,k),o);
+    const ref=F.doc(F.collection(fs,'capsules')),{text,...meta}=o;
+    await F.setDoc(F.doc(fs,'capsuleText',ref.id),{text,openAt:F.Timestamp.fromDate(local(o.date))});await F.setDoc(ref,meta)},
+   del:async(k,id)=>{await F.deleteDoc(F.doc(fs,k,id));if(k==='capsules')await F.deleteDoc(F.doc(fs,'capsuleText',id))},
+   cfg:b=>F.setDoc(F.doc(fs,'config','main'),b)};
+  subs.push(F.onSnapshot(F.doc(fs,'config','main'),{includeMetadataChanges:false},s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err));
+  LISTS.forEach(k=>subs.push(F.onSnapshot(F.query(F.collection(fs,k),F.orderBy('ts','desc')),q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();
+   if(k==='capsules')S.capsules.forEach(c=>{if(capText[c.id]===undefined&&local(c.date)<=today()){capText[c.id]='開封中…';
+    F.getDoc(F.doc(fs,'capsuleText',c.id)).then(d=>{capText[c.id]=d.exists()?String(d.data().text??''):'（找不到內容）';changed()}).catch(()=>{delete capText[c.id]})}})},err)))})}
+(async()=>{
+ if(inClaude&&await startClaude())return;
+ const cfg=window.CHARB_FIREBASE;
+ if(cfg&&cfg.apiKey){try{await startFirebase(cfg)}catch(e){sync('連線失敗','#e2534d');toast('資料庫載入失敗，請檢查網路')}return}
+ sync('本機模式','#b7aed6')})();
 }
 </script>
 </body>

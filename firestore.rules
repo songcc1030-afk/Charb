@@ -1,0 +1,29 @@
+rules_version = '2';
+// 把下面四個 email 換成你們四個人登入用的 Gmail，再貼到 Firebase 主控台：
+// Firestore Database → 規則 → 貼上 → 發布。
+// （這個 repo 是公開的，所以真正的 email 只填在主控台，不要 commit 回來。）
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'member1@gmail.com',
+          'member2@gmail.com',
+          'member3@gmail.com',
+          'member4@gmail.com'
+        ];
+    }
+    match /config/{id}   { allow read, write: if member(); }
+    match /diary/{id}    { allow read, delete: if member();
+                           allow create, update: if member() && request.resource.data.text is string && request.resource.data.text.size() < 20000; }
+    match /fund/{id}     { allow read, write: if member(); }
+    match /capsules/{id} { allow read, write: if member(); }
+    // 時光膠囊的內容：到開封日之前，連成員也讀不到
+    match /capsuleText/{id} {
+      allow create: if member() && request.resource.data.openAt is timestamp;
+      allow delete: if member();
+      allow get: if member() && request.time >= resource.data.openAt;
+    }
+  }
+}

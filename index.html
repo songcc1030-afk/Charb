@@ -166,6 +166,7 @@ input[type=file]{padding:8px;font-size:14px}
 
 <script src="config.js"></script>
 <script>
+"use strict";
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -324,14 +325,14 @@ function paint(){if(!cur)return;const v=V[cur];
  document.querySelectorAll('#shB [data-mem]').forEach(i=>{if(i!==document.activeElement)i.value=who(i.dataset.mem)});
  const m=$('#mDate');if(m&&m!==document.activeElement)m.value=S.meet;hydrate()}
 function changed(){hud();paint()}
-function open(k){cur=k;const v=V[k],c=ICO[k];$('#shT').textContent=v.t;$('#shS').textContent=v.s;
+function openSheet(k){cur=k;const v=V[k],c=ICO[k];$('#shT').textContent=v.t;$('#shS').textContent=v.s;
  $('#shIco').style.background=c[0];$('#shIco').innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26"><polygon points="12,3 21,9 18,20 6,20 3,9" fill="${c[1]}"/></svg>`;
  $('#shB').innerHTML=v.body();paint();$('#sheet').classList.add('on');$('#hint').style.display='none'}
-function fly(k){const b=B[k];$('#bird').style.transform=`translate(${b.bird[0]}px,${b.bird[1]}px)`;setTimeout(()=>open(k),matchMedia('(prefers-reduced-motion:reduce)').matches?0:650)}
+function fly(k){const b=B[k];$('#bird').style.transform=`translate(${b.bird[0]}px,${b.bird[1]}px)`;setTimeout(()=>openSheet(k),matchMedia('(prefers-reduced-motion:reduce)').matches?0:650)}
 isl.addEventListener('click',e=>{const g=e.target.closest('.bld');if(g)fly(g.dataset.k)});
 isl.addEventListener('keydown',e=>{const g=e.target.closest('.bld');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fly(g.dataset.k)}});
 $('#shX').onclick=()=>{$('#sheet').classList.remove('on');cur=null};
-$('#dDiary').onclick=()=>fly('tree');$('#dMeet').onclick=()=>fly('cottage');$('#meBtn').onclick=()=>open('me');
+$('#dDiary').onclick=()=>fly('tree');$('#dMeet').onclick=()=>fly('cottage');$('#meBtn').onclick=()=>openSheet('me');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#shX').click()});
 $('#shB').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,id=f.id,btn=f.querySelector('.go');
  if(id==='fM'){S.meet=$('#mDate').value;saveCfg();return}

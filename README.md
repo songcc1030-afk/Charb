@@ -22,7 +22,7 @@ Repo 的 **Settings → Pages → Build and deployment**，Source 選 **Deploy f
 2. **Build → Authentication → 開始使用 → Sign-in method**：啟用 **Google**。
 3. **Authentication → Settings → 授權網域**：新增 `songcc1030-afk.github.io`。
 4. **Build → Firestore Database → 建立資料庫**：選離台灣近的地區（例如 `asia-east1`），用「正式版模式」。
-5. **Firestore → 規則**：貼上本 repo 的 `firestore.rules`，把四個 `memberX@gmail.com` 換成你們四人的 Gmail，按「發布」。
+5. **Firestore → 規則**：貼上本 repo 的 `firestore.rules`，把 `you@gmail.com` 換成你的 Gmail，按「發布」。之後要加朋友，就在名單加一行他們的 Gmail 再發布。
    *這個 repo 是公開的，真正的 email 只填在主控台，不要 commit 回來。*
 6. **專案設定（齒輪）→ 一般 → 你的應用程式 → 新增網頁應用程式（</>）**，複製 `firebaseConfig`，貼進 `config.js` 的 `window.CHARB_FIREBASE = {...}`。這段設定本來就是公開的，不是密碼。
 

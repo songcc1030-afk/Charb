@@ -396,7 +396,7 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
   'auth/network-request-failed':'登入失敗：網路連不上，請換個網路再試',
   'auth/popup-closed-by-user':'登入視窗被關掉了，請再按一次',
   'auth/cancelled-popup-request':'登入視窗被關掉了，請再按一次',
-  'auth/user-disabled':'這個 Google 帳號在 Firebase 被停用了'})[c]||('登入失敗（'+(c||String(e&&e.message||e))+'），請截圖給島主')};
+  'auth/user-disabled':'這個 Google 帳號在 Firebase 被停用了'})[c]||('登入失敗（'+(c||String(e&&e.message||e))+'）'+(c?'':' @'+String((e&&e.stack)||'').split('\n').slice(0,3).join(' | ').replace(/https?:\/\//g,'').slice(0,240))+' 請截圖給島主')};
  const showAuthErr=e=>{const m=authMsg(e);$('#loginErr').textContent=m;toast(m)};
  A.getRedirectResult(auth).catch(showAuthErr);
  $('#loginBtn').onclick=()=>{$('#loginErr').textContent='';A.signInWithPopup(auth,prov).catch(e=>{const c=(e&&e.code)||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')A.signInWithRedirect(auth,prov).catch(showAuthErr);else showAuthErr(e)})};

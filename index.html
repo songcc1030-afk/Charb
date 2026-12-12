@@ -6,6 +6,10 @@
 <title>CharB本島</title>
 <meta name="claude:search" content="一座低多邊形風格的漂浮小島，主角是一隻戴著尖帽、披著斗篷的黑魔女小鳥。點擊島上的樹屋、聚會小屋、回憶金庫與時光塔，小鳥會飛過去並打開對應功能：交換日記、聚會倒數、共同基金帳本與時光膠囊，受邀的成員會看到彼此寫的內容。像一款手機養成遊戲的主畫面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>
+/* 從 LINE 打開時，自動改用手機預設的瀏覽器開（Google 登入在 LINE 內建瀏覽器裡無法完成） */
+(function(){try{var u=location;if(/\bLine\//i.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(u.search)){u.replace(u.pathname+(u.search?u.search+'&':'?')+'openExternalBrowser=1'+u.hash)}}catch(e){}})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b2540">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -397,10 +401,14 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
   'auth/network-request-failed':'登入失敗：網路連不上，請換個網路再試',
   'auth/popup-closed-by-user':'登入視窗被關掉了，請再按一次',
   'auth/cancelled-popup-request':'登入視窗被關掉了，請再按一次',
+  'auth/web-storage-unsupported':'這個瀏覽器不允許登入，請改用 Safari 或 Chrome 打開',
   'auth/user-disabled':'這個 Google 帳號在 Firebase 被停用了'})[c]||('登入失敗（'+(c||String(e&&e.message||e))+'）'+(c?'':' @'+String((e&&e.stack)||'').split('\n').slice(0,3).join(' | ').replace(/https?:\/\//g,'').slice(0,240))+' 請截圖給島主')};
  const showAuthErr=e=>{const m=authMsg(e);$('#loginErr').textContent=m;toast(m)};
- A.getRedirectResult(auth).catch(showAuthErr);
- $('#loginBtn').onclick=()=>{$('#loginErr').textContent='';A.signInWithPopup(auth,prov).catch(e=>{const c=(e&&e.code)||'';if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')A.signInWithRedirect(auth,prov).catch(showAuthErr);else showAuthErr(e)})};
+ const inApp=/\bLine\/|FBAN|FBAV|Instagram|GSA\/|MicroMessenger|KAKAOTALK|Threads/i.test(navigator.userAgent);
+ if(inApp){$('#loginErr').innerHTML='你現在在 App 內建的瀏覽器裡，Google 不讓這裡登入。<br>請按右上或右下角的選單，選「<b>用瀏覽器開啟</b>」（Safari／Chrome），或複製網址貼到瀏覽器。<br><button class="go alt" id="copyUrl" type="button">複製網址</button>';
+  $('#copyUrl').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);toast('網址已複製，貼到 Safari 或 Chrome')}catch(e){toast(u)}}}
+ $('#loginBtn').onclick=()=>{$('#loginErr').textContent='';A.signInWithPopup(auth,prov).catch(e=>{const c=(e&&e.code)||'';
+  if(c==='auth/popup-blocked')showAuthErr({code:'x',message:'瀏覽器擋住了登入視窗，請允許彈出式視窗後再按一次'});else showAuthErr(e)})};
  $('#shB').addEventListener('click',e=>{if(e.target.id==='logout')A.signOut(auth)});
  let subs=[];
  A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];be=null;cfgReady=false;S=fresh();changed();

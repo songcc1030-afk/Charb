@@ -33,7 +33,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:grid;place-items:center}
-.frame{position:relative;width:min(100%,480px);height:min(100dvh,900px);overflow:hidden;background:linear-gradient(170deg,var(--sky1),var(--sky2) 75%);box-shadow:0 30px 80px #0008}
+.frame{position:relative;width:min(100%,480px);height:min(100dvh,900px);overflow:hidden;overflow:clip;background:linear-gradient(170deg,var(--sky1),var(--sky2) 75%);box-shadow:0 30px 80px #0008}
 @media(min-width:520px){.frame{border-radius:28px;height:min(calc(100dvh - 40px),900px)}}
 .hud{position:absolute;inset:12px 12px auto;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;z-index:3}
 .chip{display:flex;align-items:center;gap:6px;background:#fffc;color:#2b2540;border-radius:99px;padding:4px 12px 4px 6px;font:800 16px/1 "Baloo 2",sans-serif;box-shadow:0 2px 0 #0001}
@@ -102,17 +102,20 @@ input[type=file]{padding:8px;font-size:14px}
 .pcard{background:var(--card);border-radius:24px;padding:20px;max-width:340px;width:100%;text-align:center}.pcard h2{margin:0;font-size:24px}.pk{margin:0 0 4px;color:var(--soft);font-size:14px}.pcard img{width:100%;max-height:48vh;object-fit:cover;border-radius:16px;margin:12px 0 4px;background:var(--line);cursor:zoom-in}.pcard #popS{margin:0 0 4px}
 .lb{cursor:zoom-out}.lb img{max-width:100%;max-height:100%;border-radius:12px}
 .lerr{color:var(--acc2)!important;font-size:14px;margin-top:10px!important;overflow-wrap:anywhere}
-.home{position:absolute;inset:0;z-index:6;background:var(--card);overflow:auto;padding:12px 14px 28px}.home[hidden]{display:none}
-.hh{display:flex;align-items:center;gap:10px}.hh h2{margin:0;font-size:22px;line-height:1.15;font-weight:900}.hh small{color:var(--soft);font-size:13px}
-.x2{flex:none;min-height:44px;border:0;border-radius:12px;background:var(--line);color:var(--ink);font:700 15px "Noto Sans TC";padding:0 12px;cursor:pointer}
-.hme{margin:0 0 0 auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}.hme select{width:auto;padding:6px 8px}
-.roombox{margin:10px auto 0;border-radius:18px;overflow:hidden;width:min(100%,calc(44dvh*360/420));aspect-ratio:360/420;box-shadow:0 6px 0 #0001}.roombox svg{width:100%;height:100%;display:block}
-.say{background:light-dark(#fff,#1a1630);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin:10px 0 8px;font-size:15px}
-.pbars{display:grid;gap:6px}.pbar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 2em;align-items:center;gap:8px;font-size:14px}.pbar div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;border-radius:99px;transition:width .5s}.pbar b{text-align:right;font:800 15px "Baloo 2"}
-.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.acts button{min-height:50px;border:0;border-radius:14px;background:light-dark(#f4efff,#2d2550);color:var(--ink);font:700 15px "Noto Sans TC";cursor:pointer}.acts button.on{background:var(--acc);color:#fff}
-.foods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.foods button{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:none;color:var(--ink);padding:8px;cursor:pointer;min-height:56px;font:15px "Noto Sans TC"}.foods svg{grid-row:span 2;width:40px;height:40px}.foods span{font-weight:700}.foods small{color:var(--soft);font-size:12px}
-.deco{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.deco button{border:2px solid var(--line);border-radius:14px;background:none;color:var(--ink);padding:6px;cursor:pointer;font:700 14px "Noto Sans TC"}.deco button.on{border-color:var(--acc);background:light-dark(#f8f4ff,#2a2348)}.deco svg{width:100%;aspect-ratio:1.25;display:block;border-radius:10px;margin-bottom:4px}
-.psm{font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.go.mini{margin:0;min-height:40px;padding:0 12px;font-size:14px}.ppanel .chips{margin-top:12px}
+.home{position:absolute;inset:0;z-index:6;background:var(--card);overflow:auto;padding:12px 12px 28px}.home[hidden]{display:none}
+.hh{display:flex;align-items:center;gap:10px}.ht{min-width:0}.hh h2{margin:0;font-size:26px;line-height:1.15;font-weight:900;overflow-wrap:anywhere}.lv{display:inline-block;margin-top:2px;font:800 15px "Baloo 2","Noto Sans TC",sans-serif;color:var(--acc)}
+.x2{flex:none;display:flex;align-items:center;gap:2px;min-height:50px;border:0;border-radius:14px;background:var(--line);color:var(--ink);font:700 17px "Noto Sans TC";padding:0 14px 0 8px;cursor:pointer}.x2 svg{width:24px;height:24px}
+.hme{margin:0 0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--soft)}.hme select{width:auto;padding:8px 10px;font-size:17px;font-weight:700}
+.fire{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:15px;font-weight:700}.fire svg{width:24px;height:24px;flex:none}
+.roombox{margin:8px auto 0;border-radius:20px;overflow:hidden;width:min(100%,calc(58dvh*360/420));aspect-ratio:360/420;box-shadow:0 6px 0 #0001}.roombox svg{width:100%;height:100%;display:block}
+.say{display:block;position:relative;width:100%;text-align:left;cursor:pointer;background:light-dark(#fff,#1a1630);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 10px;font:500 16px/1.5 "Noto Sans TC",sans-serif;min-height:48px}
+.say::before{content:"";position:absolute;left:50%;top:-9px;width:16px;height:16px;background:inherit;border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.pbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pl{display:flex;justify-content:space-between;font-size:14px}.pl b{font:800 15px "Baloo 2"}.pt{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px}.pt i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;border:0;border-radius:14px;background:light-dark(#f4efff,#2d2550);color:var(--ink);font:700 15px "Noto Sans TC";cursor:pointer}.acts small{font-weight:500;font-size:11px;color:var(--soft)}.acts button.on{background:var(--acc);color:#fff}.acts button.on small{color:#fffc}.acts button.used{opacity:.55}
+.foods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.foods button{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:none;color:var(--ink);padding:6px 8px;cursor:pointer;min-height:52px;font:14px "Noto Sans TC"}.foods svg{grid-row:span 2;width:36px;height:36px}.foods span{font-weight:700}.foods small{color:var(--soft);font-size:12px}
+.chips.sm{gap:6px}.chips.sm button{min-height:34px;padding:0 10px;font-size:13px}
+.deco{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.deco button{border:2px solid var(--line);border-radius:12px;background:none;color:var(--ink);padding:3px;cursor:pointer;font:700 12px "Noto Sans TC"}.deco button.on{border-color:var(--acc);background:light-dark(#f8f4ff,#2a2348)}.deco button.lock{opacity:.45}.deco svg{width:100%;aspect-ratio:1.1;display:block;border-radius:8px;margin-bottom:2px}
+.psm{font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.go.mini{margin:0;min-height:36px;padding:0 10px;font-size:13px}.ppanel .chips{margin-top:12px}.tasks .meta{flex-wrap:wrap}
 .pbird{cursor:pointer}.pbob{animation:bob 1.8s ease-in-out infinite}.pbird.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-16px)}}
 .fdrop{animation:fdrop 1.1s ease-in forwards}@keyframes fdrop{0%{transform:translateY(-110px);opacity:0}25%{opacity:1}85%{transform:translateY(135px);opacity:1}100%{transform:translateY(140px);opacity:0}}
 .fheart,.fbub{opacity:0;animation:fup 1.4s ease-out forwards}@keyframes fup{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-80px)}}
@@ -141,11 +144,12 @@ input[type=file]{padding:8px;font-size:14px}
  <div class="pop" id="pop" hidden><div class="pcard"><p class="pk">回憶金庫跳出了一張照片</p><h2 id="popT"></h2><img id="popImg" alt="回憶照片"><p id="popS"></p><div class="row"><button class="go alt" id="popX">關閉</button><button class="go" id="popGo">去回憶金庫</button></div></div></div>
  <div class="lb" id="lb" hidden><img id="lbImg" alt="放大的照片"></div>
  <div class="home" id="home" hidden>
-  <div class="hh"><button class="x2" id="homeX" aria-label="回到島上">‹ 島上</button><div><h2 id="petT"></h2><small id="petLv"></small></div><label class="hme">我是<select id="homeMe"></select></label></div>
+  <div class="hh"><button class="x2" id="homeX" aria-label="回到島上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>島上</button><div class="ht"><h2 id="petT"></h2><span class="lv" id="petLv"></span></div><label class="hme"><span>我是</span><select id="homeMe"></select></label></div>
+  <div class="fire" id="petFire"></div>
   <div class="roombox" id="roomBox"></div>
-  <p class="say" id="petSay"></p>
+  <button class="say" id="petSay" type="button" aria-live="polite" title="點一下換個話題"></button>
   <div class="pbars" id="petBars"></div>
-  <div class="acts"><button data-hp="feed">餵食</button><button data-hp="pet">摸摸</button><button data-hp="bath">洗澡</button><button data-hp="deco">裝飾</button><button data-hp="log">紀錄</button></div>
+  <div class="acts"><button data-hp="feed">餵食<small data-left="feed"></small></button><button data-hp="pet">摸摸<small data-left="pet"></small></button><button data-hp="bath">洗澡<small data-left="bath"></small></button><button data-hp="deco">裝飾<small>家具</small></button><button data-hp="more">任務<small>紀錄</small></button></div>
   <div class="ppanel" id="petPanel"></div>
  </div>
  <section class="sheet" id="sheet" aria-live="polite">
@@ -451,70 +455,126 @@ const FOOD=[['apple','蘋果',{hunger:15,joy:2,clean:0},'<circle cx="20" cy="23"
  ['cake','草莓蛋糕',{hunger:25,joy:8,clean:-6},'<path d="M6 30l14-18 14 18z" fill="#fbe3c2"/><path d="M6 30h28v6H6z" fill="#f59aa8"/><circle cx="20" cy="11" r="5" fill="#e2534d"/>'],
  ['fish','小魚乾',{hunger:20,joy:4,clean:-2},'<path d="M4 20c8-10 22-10 28 0c-6 10-20 10-28 0z" fill="#9fb6c8"/><path d="M32 20l6-7v14z" fill="#7d96a8"/><circle cx="12" cy="18" r="2" fill="#2b2540"/>'],
  ['potion','魔法藥水',{hunger:10,joy:15,clean:0},'<rect x="15" y="4" width="10" height="8" fill="#a37b52"/><path d="M14 12h12v4l7 10a8 8 0 0 1-7 12H14a8 8 0 0 1-7-12l7-10z" fill="#6b3fc9"/><circle cx="17" cy="28" r="3" fill="#d9d0f2"/>']];
-const defPet=()=>({name:'',hunger:80,joy:80,clean:80,at:Date.now(),xp:0,furn:Object.fromEntries(SLOTS.map(s=>[s[0],'muji'])),log:[]});
+const LIM={feed:2,pet:3,bath:1};
+const UNLOCK={muji:1,latin:2,ancient:3,witch:4};
+const LVX=[0,10,30,60,100,160,240,330];
+const defPet=()=>({name:'',hunger:80,joy:80,clean:80,at:Date.now(),xp:0,furn:Object.fromEntries(SLOTS.map(s=>[s[0],'muji'])),log:[],days:{},streak:{n:0,last:''},seen:{}});
 function cleanPet(v){if(!v||typeof v!=='object')return null;const d=defPet(),f={};SLOTS.forEach(([k])=>{f[k]=STYID.includes(v.furn&&v.furn[k])?v.furn[k]:'muji'});
+ const days={};if(v.days&&typeof v.days==='object')Object.keys(v.days).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-3).forEach(k=>{days[k]={};const D=v.days[k]||{};
+  ['0','1','2','3'].forEach(i=>{const m=D[i];if(m&&typeof m==='object')days[k][i]={feed:num(m.feed),pet:num(m.pet),bath:num(m.bath),claimed:Array.isArray(m.claimed)?m.claimed.filter(x=>typeof x==='string').slice(0,10):[]}})});
+ const seen={};if(v.seen&&typeof v.seen==='object')['0','1','2','3'].forEach(i=>{if(Number.isFinite(+v.seen[i]))seen[i]=+v.seen[i]});
+ const st=v.streak&&typeof v.streak==='object'?{n:num(v.streak.n),last:/^\d{4}-\d{2}-\d{2}$/.test(v.streak.last)?v.streak.last:''}:{n:0,last:''};
  return {name:typeof v.name==='string'?v.name.slice(0,16):'',hunger:Number.isFinite(+v.hunger)?+v.hunger:d.hunger,joy:Number.isFinite(+v.joy)?+v.joy:d.joy,clean:Number.isFinite(+v.clean)?+v.clean:d.clean,
-  at:num(v.at)||Date.now(),xp:num(v.xp),furn:f,log:Array.isArray(v.log)?v.log.slice(0,20).map(l=>({who:num(l&&l.who),what:String((l&&l.what)||'').slice(0,40),ts:num(l&&l.ts)})):[]}}
+  at:num(v.at)||Date.now(),xp:num(v.xp),furn:f,days,streak:st,seen,log:Array.isArray(v.log)?v.log.slice(0,20).map(l=>({who:num(l&&l.who),what:String((l&&l.what)||'').slice(0,40),ts:num(l&&l.ts)})):[]}}
 const pet=()=>S.pet||defPet();
 const clamp=v=>Math.max(0,Math.min(100,v));
 function petNow(){const p=pet(),h=Math.max(0,(Date.now()-p.at)/36e5);return {hunger:clamp(p.hunger-4*h),joy:clamp(p.joy-3*h),clean:clamp(p.clean-2*h)}}
 const petName=()=>pet().name||'小魔女';
-const lvOf=xp=>1+Math.floor(Math.sqrt(xp/3));
+const lvOf=xp=>LVX.filter(x=>xp>=x).length;
+const tday=()=>ymd(new Date());
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const myDay=(p=pet())=>((p.days||{})[tday()]||{})[String(meIdx)]||{feed:0,pet:0,bath:0,claimed:[]};
+const visitors=(p=pet())=>Object.values((p.days||{})[tday()]||{}).filter(m=>m.feed+m.pet+m.bath>0).length;
+const streakNow=(p=pet())=>p.streak&&(p.streak.last===tday()||p.streak.last===yday())?p.streak.n:0;
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};
 const isNight=()=>{const h=new Date().getHours();return h>=23||h<7};
-let petReady=true,petQ=Promise.resolve(),homeOn=false,homePanel='',decoSlot='room';
-function petSave(mut,what){if(be&&!petReady){toast('還在讀取小魔女的狀態，請稍等');return false}
- const p={...pet(),...petNow(),at:Date.now()};mut(p);['hunger','joy','clean'].forEach(k=>p[k]=Math.round(clamp(p[k])));
- if(what){p.xp=(p.xp||0)+1;p.log=[{who:meIdx,what,ts:Date.now()},...(p.log||[])].slice(0,20)}
- p.furn={...p.furn};S.pet=p;
- if(be){const body=JSON.parse(JSON.stringify(p));petQ=petQ.then(()=>be.pet(body)).catch(fail)}else saveLocal();
+const isToday=ts=>num(ts)>=today().getTime();
+const TASKS=[
+ {id:'feed1',name:'餵我吃一頓',xp:2,ok:()=>myDay().feed>=1,prog:()=>`${Math.min(1,myDay().feed)}/1`},
+ {id:'pet3',name:'摸摸我 3 次',xp:2,ok:()=>myDay().pet>=3,prog:()=>`${Math.min(3,myDay().pet)}/3`},
+ {id:'diary',name:'去樹屋寫一篇日記',xp:3,ok:()=>S.diary.some(d=>num(d.who)===meIdx&&isToday(d.ts)),prog:()=>'還沒寫'},
+ {id:'memory',name:'收藏一個回憶到金庫',xp:3,ok:()=>S.memories.some(m=>num(m.who)===meIdx&&isToday(m.ts)),prog:()=>'還沒收藏'},
+ {id:'duo',name:'今天有 2 個人以上來看我',xp:4,ok:()=>visitors()>=2,prog:()=>`${visitors()}/2`}];
+let petReady=true,petQ=Promise.resolve(),homeOn=false,homePanel='',decoSlot='room',talkI=0;
+/* kind: feed/pet/bath 會算每日次數、連續天數；what 會寫進紀錄 */
+function petSave(mut,what,kind){if(be&&!petReady){toast('還在讀取小魔女的狀態，請稍等');return false}
+ const base=pet();if(kind&&LIM[kind]&&myDay(base)[kind]>=LIM[kind]){toast(`今天的${{feed:'餵食',pet:'摸摸',bath:'洗澡'}[kind]}次數用完了，明天再來找我吧`);return false}
+ const p={...base,...petNow(),at:Date.now(),furn:{...base.furn},days:JSON.parse(JSON.stringify(base.days||{})),streak:{...(base.streak||{n:0,last:''})},seen:{...(base.seen||{})}};
+ if(mut(p)===false)return false;
+ if(kind){const t=tday(),i=String(meIdx);p.days[t]=p.days[t]||{};const m=p.days[t][i]=p.days[t][i]||{feed:0,pet:0,bath:0,claimed:[]};
+  if(LIM[kind]){m[kind]++;p.xp=(p.xp||0)+1}
+  if(p.streak.last!==t){p.streak={n:p.streak.last===yday()?p.streak.n+1:1,last:t}}
+  p.seen[i]=Date.now();Object.keys(p.days).sort().slice(0,-3).forEach(k=>delete p.days[k])}
+ ['hunger','joy','clean'].forEach(k=>p[k]=Math.round(clamp(p[k])));
+ const lv0=lvOf(base.xp||0);
+ if(what)p.log=[{who:meIdx,what,ts:Date.now()},...(p.log||[])].slice(0,20);
+ S.pet=p;if(be){const body=JSON.parse(JSON.stringify(p));petQ=petQ.then(()=>be.pet(body)).catch(fail)}else saveLocal();
+ const lv1=lvOf(p.xp);if(lv1>lv0){const u=STY.find(s=>UNLOCK[s[0]]===lv1);setTimeout(()=>toast(`親密度升到 Lv.${lv1}！${u?`解鎖了「${u[1]}」家具`:''}`),700)}
  paintHome();return true}
 function onPet(v,fromCache){S.pet=cleanPet(v);if(!fromCache)petReady=true;paintHome()}
-function roomSVG(f,id){return `<svg viewBox="0 0 360 420" ${id?`id="${id}"`:''} role="img" aria-label="${esc(petName())}的房間">${F.room[f.room]}${F.window[f.window]}${F.art[f.art]}${F.lamp[f.lamp]}${F.bed[f.bed]}${F.seat[f.seat]}${F.rug[f.rug]}${F.table[f.table]}${F.plant[f.plant]}
- <g id="petDirt"></g><g id="petBird" class="pbird"><g class="pbob"><ellipse cx="190" cy="350" rx="34" ry="7" fill="#2b2540" opacity=".2"/><use href="#witch" x="146" y="250" width="88" height="100"/></g></g><g id="petMood"></g><g id="fx"></g><rect id="petNightR" width="360" height="420" fill="#0b0920" opacity="0" pointer-events="none"/></svg>`}
-const bar=(k,label,v,c)=>`<div class="pbar"><span>${label}</span><div><i style="width:${v}%;background:${v<30?'#e2534d':c}"></i></div><b>${Math.round(v)}</b></div>`;
-function petLine(n){if(isNight())return '呼…呼…（睡著了，輕輕摸就好）';
+/* 從日記、回憶、聚會資料找話題 */
+const STOP=/(玩|吃|喝|看|買|逛|走走|一趟|參加|拍|的時候|回來|上班|上課|了$|啦$)/;
+function placeOf(t){const m=String(t).match(/去了?([^\s，。！？、,.!?~～「」()（）]{2,14})/);if(!m)return '';let p=m[1];const i=p.search(STOP);if(i>=0)p=p.slice(0,i);return p.length>=2&&!/^(上班|上課|睡覺|洗澡|工作)/.test(p)?p.slice(0,10):''}
+function foodOf(t){const m=String(t).match(/吃了?([^\s，。！？、,.!?~～「」()（）]{2,10})/);if(!m)return '';let f=m[1].replace(/(好好吃|很好吃|超好吃|好吃).*$/,'');return f.length>=2?f.slice(0,8):''}
+function talkLines(){const L=[],ty=tday().slice(0,4),md=tday().slice(5);
+ S.diary.slice(0,6).forEach(d=>{const w=who(d.who),t=String(d.text||''),pl=placeOf(t),fd=foodOf(t);
+  if(pl)L.push(`${w}說去了${pl}，也許下次可以約在那裡玩？`);else if(fd)L.push(`${w}吃了${fd}，好想一起吃喔！`);
+  else if(t)L.push(`${w}在日記裡寫：「${t.slice(0,14)}${t.length>14?'…':''}」`)});
+ S.memories.forEach(m=>{const y=String(m.date).slice(0,4);if(String(m.date).slice(5)===md&&y<ty)L.push(`${num(ty)-num(y)} 年前的今天，大家「${m.title}」，好懷念！`)});
+ if(S.memories.length){const m=S.memories[Math.floor(Date.now()/6e5)%S.memories.length];L.push(m.kind==='成果'?`金庫裡的「${m.title}」，現在看還是覺得好厲害！`:`我最喜歡金庫裡那張「${m.title}」。`)}
+ if(S.meet){const d=Math.round((local(S.meet)-today())/864e5);if(d>0)L.push(`再 ${d} 天就要見面了，好期待！`)}
+ else if(S.dates.length){const top=[...S.dates].sort((a,b)=>voters(b).length-voters(a).length)[0];L.push(`聚會日期還在投票，目前 ${top.date} 最多票喔。`)}
+ const lk=S.capsules.filter(c=>local(c.date)>today()).length;if(lk)L.push(`時光塔裡有 ${lk} 顆膠囊在等開封日。`);
+ const seen=pet().seen||{};Object.keys(seen).forEach(i=>{if(Date.now()-seen[i]>3*864e5)L.push(`好久沒看到${who(i)}了，有點想念……`)});
+ const s=streakNow();if(s>=3)L.push(`大家已經連續 ${s} 天來看我了，好開心！`);
+ if(!L.length)L.push('今天也是魔法滿滿的一天！','帽子上的芽好像又長高了一點。','去樹屋寫日記的話，我就有新話題可以聊了！');
+ return L}
+function petLine(n){if(isNight())return '呼…呼…（睡著了）';
  if(n.hunger<30)return '肚子好餓……有人可以餵我嗎？';if(n.clean<30)return '身上黏黏的，好想洗澡。';if(n.joy<30)return '好無聊，陪我玩嘛～';
- const last=pet().log[0];const L=['今天也是魔法滿滿的一天！','家裡變得好漂亮，謝謝你們！','好想念大家一起聚會的時候。','帽子上的芽好像又長高了一點。'];
- if(last&&Date.now()-last.ts<36e5*6)L.push(`${who(last.who)} 剛剛有來看我！`);return L[Math.floor(Date.now()/6e4)%L.length]}
-function paintHome(){if(!homeOn)return;const p=pet(),n=petNow(),f=p.furn;
- const host=$('#roomBox');if(host.dataset.sig!==JSON.stringify(f)){host.innerHTML=roomSVG(f,'room');host.dataset.sig=JSON.stringify(f)}
- $('#petT').textContent=petName()+'的家';const lv=lvOf(p.xp);$('#petLv').textContent=`親密度 Lv.${lv}`;
- $('#petBars').innerHTML=bar('hunger','飽足',n.hunger,'#f2b632')+bar('joy','心情',n.joy,'#f27a9c')+bar('clean','乾淨',n.clean,'#6fc4ef');
+ const L=talkLines();return L[talkI%L.length]}
+function roomSVG(f){return `<svg viewBox="0 0 360 420" role="img" aria-label="${esc(petName())}的房間">${F.room[f.room]}${F.window[f.window]}${F.art[f.art]}${F.lamp[f.lamp]}${F.bed[f.bed]}${F.seat[f.seat]}${F.rug[f.rug]}${F.table[f.table]}${F.plant[f.plant]}
+ <g id="petDirt"></g><g id="petBird" class="pbird"><g class="pbob"><ellipse cx="190" cy="350" rx="34" ry="7" fill="#2b2540" opacity=".2"/><use href="#witch" x="146" y="250" width="88" height="100"/></g></g><g id="petMood"></g><g id="fx"></g><rect id="petNightR" width="360" height="420" fill="#0b0920" opacity="0" pointer-events="none"/></svg>`}
+const bar=(label,v,c)=>`<div class="pbar"><div class="pl"><span>${label}</span><b>${Math.round(v)}</b></div><div class="pt"><i style="width:${v}%;background:${v<30?'#e2534d':c}"></i></div></div>`;
+const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#f27a3a"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#f2d36b"/></svg>';
+function paintHome(){if(!homeOn)return;const p=pet(),n=petNow(),f=p.furn,lv=lvOf(p.xp),nx=LVX[lv];
+ const host=$('#roomBox'),sig=JSON.stringify(f);if(host.dataset.sig!==sig){host.innerHTML=roomSVG(f);host.dataset.sig=sig}
+ $('#petT').textContent=petName()+'的家';
+ $('#petLv').textContent=nx?`Lv.${lv}・再 ${nx-p.xp} 點升級`:`Lv.${lv}`;
+ const s=streakNow(p);$('#petFire').innerHTML=`${FLAME}<span>${s?`連續 ${s} 天`:'火花熄了'}・今天 ${visitors(p)}/4 人來過</span>`;
+ $('#petBars').innerHTML=bar('飽足',n.hunger,'#f2b632')+bar('心情',n.joy,'#f27a9c')+bar('乾淨',n.clean,'#6fc4ef');
  $('#petSay').textContent=petLine(n);
+ const md=myDay(p);document.querySelectorAll('[data-left]').forEach(el=>{const k=el.dataset.left,r=LIM[k]-md[k];el.textContent=r>0?`剩 ${r} 次`:'明天再來';el.closest('button').classList.toggle('used',r<=0)});
  $('#petDirt').innerHTML=n.clean<40?[[120,380],[250,392],[214,346],[90,400]].slice(0,n.clean<20?4:2).map(q=>`<ellipse cx="${q[0]}" cy="${q[1]}" rx="12" ry="4" fill="#7a6a55" opacity=".45"/>`).join(''):'';
  const night=isNight();$('#petNightR').setAttribute('opacity',night?'.45':'0');
  $('#petMood').innerHTML=night?'<text x="236" y="262" class="zz">Z z</text>':n.hunger<30||n.joy<30||n.clean<30?'<path d="M240 262c-6 10-6 16 0 18c6-2 6-8 0-18z" fill="#6fc4ef"/>':n.joy>75?'<path d="M240 258c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="#f27a9c"/>':'';
  document.querySelectorAll('#homeMe option').forEach(o=>o.textContent=who(o.value));
  paintPanel()}
-function paintPanel(){const el=$('#petPanel');const p=pet();
+function paintPanel(){const el=$('#petPanel');const p=pet(),lv=lvOf(p.xp);if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
  document.querySelectorAll('[data-hp]').forEach(b=>b.classList.toggle('on',b.dataset.hp===homePanel));
- if(homePanel==='feed')el.innerHTML=`<div class="foods">${FOOD.map(f=>`<button data-food="${f[0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${f[3]}</svg><span>${f[1]}</span><small>飽足 +${f[2].hunger}${f[2].joy?` 心情 +${f[2].joy}`:''}</small></button>`).join('')}</div>`;
- else if(homePanel==='deco')el.innerHTML=`<div class="chips">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${decoSlot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
-  <div class="deco">${STY.map(s=>`<button data-sty="${s[0]}" class="${p.furn[decoSlot]===s[0]?'on':''}"><svg viewBox="${VB[decoSlot]}" aria-hidden="true">${decoSlot==='room'?F.room[s[0]]:F.room[p.furn.room]+F[decoSlot][s[0]]}</svg><span>${s[1]}</span></button>`).join('')}</div>
-  <p class="psm">整套換成：${STY.map(s=>`<button class="go alt mini" data-all="${s[0]}">${s[1]}</button>`).join('')}</p>`;
- else if(homePanel==='log')el.innerHTML=`<label for="petName">幫小魔女取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
-  <h3>最近的照顧紀錄</h3>${p.log.length?`<ul class="list">${p.log.map(l=>`<li><div class="meta"><b>${esc(who(l.who))}</b><span>${esc(l.what)}</span><span style="margin-left:auto">${ago(l.ts)}</span></div></li>`).join('')}</ul>`:'<p class="empty">還沒有人來照顧過，當第一個吧。</p>'}`;
+ if(homePanel==='feed')el.innerHTML=`<div class="foods">${FOOD.map(f=>`<button data-food="${f[0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${f[3]}</svg><span>${f[1]}</span><small>飽足 +${f[2].hunger}${f[2].joy?` 心情 +${f[2].joy}`:''}</small></button>`).join('')}</div><p class="psm">每人每天可以餵 ${LIM.feed} 次，吃太飽她會拒絕喔。</p>`;
+ else if(homePanel==='deco')el.innerHTML=`<div class="chips sm">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${decoSlot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
+  <div class="deco">${STY.map(s=>{const lock=lv<UNLOCK[s[0]];return `<button data-sty="${s[0]}" class="${p.furn[decoSlot]===s[0]?'on':''}${lock?' lock':''}" ${lock?'aria-disabled="true"':''}><svg viewBox="${VB[decoSlot]}" aria-hidden="true">${decoSlot==='room'?F.room[s[0]]:F.room[p.furn.room]+F[decoSlot][s[0]]}</svg><span>${lock?`Lv.${UNLOCK[s[0]]} 解鎖`:s[1]}</span></button>`}).join('')}</div>
+  <p class="psm">整套換成：${STY.filter(s=>lv>=UNLOCK[s[0]]).map(s=>`<button class="go alt mini" data-all="${s[0]}">${s[1]}</button>`).join('')}</p>`;
+ else if(homePanel==='more'){const md=myDay(p);el.innerHTML=`<h3>${esc(who(meIdx))}今天的任務</h3><ul class="list tasks">${TASKS.map(t=>{const cl=md.claimed.includes(t.id),ok=t.ok();return `<li><div class="meta"><b>${t.name}</b><span>親密度 +${t.xp}</span><span style="margin-left:auto">${cl?'<span class="badge">已領取</span>':ok?`<button class="go mini" data-claim="${t.id}">領取</button>`:esc(t.prog())}</span></div></li>`}).join('')}</ul>
+  <p class="psm">家具解鎖：拉丁風 Lv.2、古代風 Lv.3、魔女風 Lv.4。大家連續每天來看她，火花就不會熄。</p>
+  <label for="petName">幫小魔女取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
+  <h3>最近的照顧紀錄</h3>${p.log.length?`<ul class="list">${p.log.map(l=>`<li><div class="meta"><b>${esc(who(l.who))}</b><span>${esc(l.what)}</span><span style="margin-left:auto;white-space:nowrap">${ago(l.ts)}</span></div></li>`).join('')}</ul>`:'<p class="empty">還沒有人來照顧過，當第一個吧。</p>'}`}
  else el.innerHTML=''}
 function fx(kind,icon){const g=$('#fx');if(!g)return;const n=document.createElementNS('http://www.w3.org/2000/svg','g');
  n.innerHTML=kind==='food'?`<g class="fdrop"><g transform="translate(170 150)">${icon}</g></g>`:kind==='heart'?[0,1,2].map(i=>`<path class="fheart" style="animation-delay:${i*.18}s" d="M${170+i*20} 260c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="#f27a9c"/>`).join(''):[0,1,2,3,4].map(i=>`<circle class="fbub" style="animation-delay:${i*.12}s" cx="${150+i*20}" cy="${300-i%2*20}" r="${6+i%3*3}" fill="#cfefff" stroke="#9fd8ff"/>`).join('');
  g.append(n);const b=$('#petBird');b.classList.remove('hop');void b.getBBox();b.classList.add('hop');setTimeout(()=>n.remove(),1600)}
+function doPet(){if(petSave(p=>{p.joy+=10},'摸摸了'+petName(),'pet')){fx('heart');talkI++}}
 function openHome(){homeOn=true;$('#homeMe').innerHTML=opts(meIdx);$('#home').hidden=false;$('#roomBox').dataset.sig='';paintHome();$('#homeX').focus()}
 function closeHome(){homeOn=false;$('#home').hidden=true;homePanel=''}
 $('#homeX').onclick=closeHome;
 $('#home').addEventListener('click',e=>{const t=e.target;
  const hp=t.closest('[data-hp]');if(hp){const k=hp.dataset.hp;
-  if(k==='pet'){if(petSave(p=>{p.joy+=12},'摸摸了'+petName()))fx('heart');return}
-  if(k==='bath'){if(petSave(p=>{p.clean=100;p.joy-=3},'幫'+petName()+'洗了澡'))fx('bubble');return}
+  if(k==='pet'){doPet();return}
+  if(k==='bath'){if(petNow().clean>=95){toast('已經很乾淨了，不用洗啦');return}if(petSave(p=>{p.clean=100;p.joy-=3},'幫'+petName()+'洗了澡','bath'))fx('bubble');return}
   homePanel=homePanel===k?'':k;paintPanel();return}
- const fd=t.closest('[data-food]');if(fd){const f=FOOD.find(x=>x[0]===fd.dataset.food);if(f&&petSave(p=>{p.hunger+=f[2].hunger;p.joy+=f[2].joy;p.clean+=f[2].clean},'餵了'+f[1]))fx('food',f[3]);return}
+ const fd=t.closest('[data-food]');if(fd){const f=FOOD.find(x=>x[0]===fd.dataset.food);if(!f)return;if(petNow().hunger>=90){toast('吃不下了啦，等等再餵我～');return}
+  if(petSave(p=>{p.hunger+=f[2].hunger;p.joy+=f[2].joy;p.clean+=f[2].clean},'餵了'+f[1],'feed'))fx('food',f[3]);return}
+ const cl=t.closest('[data-claim]');if(cl){const tk=TASKS.find(x=>x.id===cl.dataset.claim);if(!tk||!tk.ok()||myDay().claimed.includes(tk.id))return;
+  petSave(p=>{const d=p.days[tday()]=p.days[tday()]||{},i=String(meIdx);d[i]=d[i]||{feed:0,pet:0,bath:0,claimed:[]};d[i].claimed=[...d[i].claimed,tk.id];p.xp=(p.xp||0)+tk.xp},`完成任務「${tk.name}」`,'task');toast(`親密度 +${tk.xp}`);return}
  const sl=t.closest('[data-slot]');if(sl){decoSlot=sl.dataset.slot;paintPanel();return}
- const st=t.closest('[data-sty]');if(st){const s=st.dataset.sty,nm=STY.find(x=>x[0]===s)[1],sn=SLOTS.find(x=>x[0]===decoSlot)[1];petSave(p=>{p.furn={...p.furn,[decoSlot]:s}},`把${sn}換成${nm}`);return}
+ const st=t.closest('[data-sty]');if(st){const s=st.dataset.sty;if(lvOf(pet().xp)<UNLOCK[s]){toast(`親密度 Lv.${UNLOCK[s]} 才能用這套家具`);return}
+  const nm=STY.find(x=>x[0]===s)[1],sn=SLOTS.find(x=>x[0]===decoSlot)[1];petSave(p=>{p.furn={...p.furn,[decoSlot]:s}},`把${sn}換成${nm}`);return}
  const al=t.closest('[data-all]');if(al){const s=al.dataset.all,nm=STY.find(x=>x[0]===s)[1];petSave(p=>{p.furn=Object.fromEntries(SLOTS.map(x=>[x[0],s]))},`把整個家換成${nm}`);return}
  if(t.id==='petNameGo'){const v=$('#petName').value.trim().slice(0,16);petSave(p=>{p.name=v},v?`幫小魔女取名叫「${v}」`:'');toast(v?`現在叫「${v}」了`:'名字清掉了');return}
- if(t.closest('#petBird')){if(petSave(p=>{p.joy+=6},'摸摸了'+petName()))fx('heart')}});
-$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}});
-setInterval(()=>{if(homeOn)paintHome()},60000);
+ if(t.closest('#petSay')){talkI++;paintHome();return}
+ if(t.closest('#petBird'))doPet()});
+$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}paintHome()});
+setInterval(()=>{if(homeOn){talkI++;$('#petSay').textContent=petLine(petNow())}},9000);setInterval(()=>{if(homeOn)paintHome()},60000);
 S.pet=cleanPet(S.pet);
 /* ---------- 安裝成 App ---------- */
 let instEvt=null,fbUser='';const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

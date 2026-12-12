@@ -530,11 +530,10 @@ const isNight=()=>{const h=new Date().getHours();return h>=23||h<7};
 const isToday=ts=>num(ts)>=today().getTime();
 /* ---------- 天氣與心情 ---------- */
 const CITY={taipei:['台北',25.04,121.56],newtaipei:['新北',25.01,121.46],taoyuan:['桃園',24.99,121.3],hsinchu:['新竹',24.8,120.97],taichung:['台中',24.15,120.67],tainan:['台南',22.99,120.21],kaohsiung:['高雄',22.63,120.3],yilan:['宜蘭',24.75,121.75],hualien:['花蓮',23.99,121.6],taitung:['台東',22.76,121.14]};
-const SIM={sun:['晴天',0,26,5],cloud:['陰天',3,22,8],rain:['下雨',63,19,12],storm:['雷雨',95,24,45],hot:['酷熱',0,35,4],cold:['寒流',2,9,18],snow:['下雪',73,-1,10]};
 const WXN={sun:'晴天',cloud:'多雲',rain:'下雨',storm:'雷雨',snow:'下雪',fog:'起霧'};
 const MOODN={sick:'生病',hungry:'肚子餓',sleepy:'想睡覺',happy:'開心',calm:'平靜',blue:'憂鬱',restless:'躁動',cry:'哭泣',grumpy:'起床氣',angry:'生氣',sleep:'睡覺中'};
-let WX=null,wxAt=0,wxFail=false,simWx='',angryUntil=0,pokes=[],wakeTry=0;
-const wx=()=>simWx?{code:SIM[simWx][1],t:SIM[simWx][2],w:SIM[simWx][3],sim:1}:WX;
+let WX=null,wxAt=0,wxFail=false,angryUntil=0,pokes=[],wakeTry=0;
+const wx=()=>WX;
 function wxKind(w){if(!w)return '';const c=w.code;if(c>=95||w.w>=50)return 'storm';if((c>=51&&c<=67)||(c>=80&&c<=82))return 'rain';if((c>=71&&c<=77)||c===85||c===86)return 'snow';if(c===45||c===48)return 'fog';if(c>=2)return 'cloud';return 'sun'}
 async function loadWx(force){const k=pet().city,c=CITY[k]||CITY.taipei;if(!force&&WX&&WX.city===k&&Date.now()-wxAt<18e5)return;if(!force&&wxFail&&Date.now()-wxAt<3e5)return;wxAt=Date.now();
  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`);if(!r.ok)throw new Error(r.status);
@@ -714,7 +713,7 @@ function paintHome(){if(!homeOn)return;const p=pet(),n=petNow(),f=p.furn,lv=lvOf
  $('#petBars').innerHTML=bar('飽足',n.hunger,'#f2b632')+bar('心情',n.joy,'#f27a9c')+bar('乾淨',n.clean,'#6fc4ef');
  $('#petSay').textContent=petLine(n);
  const m=mood(n,p),w=wx(),k=wxKind(w),night=isNight(),cn=(CITY[p.city]||CITY.taipei)[0];
- $('#petWx').innerHTML=`<span>${w?`${w.sim?'模擬':esc(cn)} ${w.t}°・${WXN[k]}`:wxFail?'（讀不到天氣）':'讀取天氣中…'}</span><span class="md">心情：${MOODN[m]}</span>${wxFail||simWx?`<select id="simWx" aria-label="模擬天氣（試玩用）"><option value="">模擬天氣（試玩用）</option>${Object.keys(SIM).map(s=>`<option value="${s}"${simWx===s?' selected':''}>${SIM[s][0]}</option>`).join('')}</select>`:''}`;
+ $('#petWx').innerHTML=`<span>${w?`${esc(cn)} ${w.t}°・${WXN[k]}`:wxFail?'（讀不到天氣）':'讀取天氣中…'}</span><span class="md">心情：${MOODN[m]}</span>`;
  const fm=react&&Date.now()<react.until?react.f:m;$('#petFace').innerHTML=faceSVG(fm);{const sc=(.9+.05*sti).toFixed(2);$('#petGrow').setAttribute('transform',`translate(190 350) scale(${sc}) translate(-190 -350)`)}$('#petJit').setAttribute('class',m==='restless'||m==='angry'?'jit':'');
  $('#petWxFx').innerHTML=wxFxSVG(k,w?w.t:22,night,f.window);
  const md=myDay(p);document.querySelectorAll('[data-left]').forEach(el=>{const k=el.dataset.left,r=LIM[k]-md[k];el.textContent=r>0?`剩 ${r} 次`:'明天再來';el.closest('button').classList.toggle('used',r<=0)});
@@ -812,7 +811,6 @@ $('#home').addEventListener('click',e=>{const t=e.target;
  const gm=t.closest('[data-game]');if(gm){startGame(gm.dataset.game);return}
  if(t.closest('#petBird'))tapBird()});
 $('#home').addEventListener('change',e=>{const t=e.target;
- if(t.id==='simWx'){simWx=SIM[t.value]?t.value:'';paintHome();return}
  if(t.id==='petCity'&&CITY[t.value]){const c=t.value;petSave(p=>{p.city=c},`讓${petName()}看${CITY[c][0]}的天氣`);loadWx(true)}});
 $('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}paintHome()});
 setInterval(()=>{if(homeOn){talkI++;$('#petSay').textContent=petLine(petNow())}},9000);setInterval(()=>{if(homeOn){loadWx();paintHome()}},60000);

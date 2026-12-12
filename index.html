@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CharB本島</title>
-<meta name="claude:search" content="一座低多邊形風格的漂浮小島，主角是一隻戴著尖帽、披著斗篷的黑魔女小鳥。點擊島上的樹屋、聚會小屋、回憶金庫與時光塔，小鳥會飛過去並打開對應功能：交換日記、聚會倒數、共同基金帳本與時光膠囊，受邀的成員會看到彼此寫的內容。像一款手機養成遊戲的主畫面。">
+<meta name="claude:search" content="一座低多邊形風格的漂浮小島，主角是一隻戴著尖帽、披著斗篷的黑魔女小鳥。點擊島上的建築打開交換日記、回憶相簿、聚會日期投票與時光膠囊；小魔女的家像電子雞一樣可以餵食、摸摸、洗澡，並用無印、拉丁、古代、魔女四種風格的家具裝飾房間。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script>
 /* 從 LINE 打開時，自動改用手機預設的瀏覽器開（Google 登入在 LINE 內建瀏覽器裡無法完成） */
@@ -102,6 +102,22 @@ input[type=file]{padding:8px;font-size:14px}
 .pcard{background:var(--card);border-radius:24px;padding:20px;max-width:340px;width:100%;text-align:center}.pcard h2{margin:0;font-size:24px}.pk{margin:0 0 4px;color:var(--soft);font-size:14px}.pcard img{width:100%;max-height:48vh;object-fit:cover;border-radius:16px;margin:12px 0 4px;background:var(--line);cursor:zoom-in}.pcard #popS{margin:0 0 4px}
 .lb{cursor:zoom-out}.lb img{max-width:100%;max-height:100%;border-radius:12px}
 .lerr{color:var(--acc2)!important;font-size:14px;margin-top:10px!important;overflow-wrap:anywhere}
+.home{position:absolute;inset:0;z-index:6;background:var(--card);overflow:auto;padding:12px 14px 28px}.home[hidden]{display:none}
+.hh{display:flex;align-items:center;gap:10px}.hh h2{margin:0;font-size:22px;line-height:1.15;font-weight:900}.hh small{color:var(--soft);font-size:13px}
+.x2{flex:none;min-height:44px;border:0;border-radius:12px;background:var(--line);color:var(--ink);font:700 15px "Noto Sans TC";padding:0 12px;cursor:pointer}
+.hme{margin:0 0 0 auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}.hme select{width:auto;padding:6px 8px}
+.roombox{margin:10px auto 0;border-radius:18px;overflow:hidden;width:min(100%,calc(44dvh*360/420));aspect-ratio:360/420;box-shadow:0 6px 0 #0001}.roombox svg{width:100%;height:100%;display:block}
+.say{background:light-dark(#fff,#1a1630);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin:10px 0 8px;font-size:15px}
+.pbars{display:grid;gap:6px}.pbar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 2em;align-items:center;gap:8px;font-size:14px}.pbar div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;border-radius:99px;transition:width .5s}.pbar b{text-align:right;font:800 15px "Baloo 2"}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.acts button{min-height:50px;border:0;border-radius:14px;background:light-dark(#f4efff,#2d2550);color:var(--ink);font:700 15px "Noto Sans TC";cursor:pointer}.acts button.on{background:var(--acc);color:#fff}
+.foods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.foods button{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:none;color:var(--ink);padding:8px;cursor:pointer;min-height:56px;font:15px "Noto Sans TC"}.foods svg{grid-row:span 2;width:40px;height:40px}.foods span{font-weight:700}.foods small{color:var(--soft);font-size:12px}
+.deco{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.deco button{border:2px solid var(--line);border-radius:14px;background:none;color:var(--ink);padding:6px;cursor:pointer;font:700 14px "Noto Sans TC"}.deco button.on{border-color:var(--acc);background:light-dark(#f8f4ff,#2a2348)}.deco svg{width:100%;aspect-ratio:1.25;display:block;border-radius:10px;margin-bottom:4px}
+.psm{font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.go.mini{margin:0;min-height:40px;padding:0 12px;font-size:14px}.ppanel .chips{margin-top:12px}
+.pbird{cursor:pointer}.pbob{animation:bob 1.8s ease-in-out infinite}.pbird.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-16px)}}
+.fdrop{animation:fdrop 1.1s ease-in forwards}@keyframes fdrop{0%{transform:translateY(-110px);opacity:0}25%{opacity:1}85%{transform:translateY(135px);opacity:1}100%{transform:translateY(140px);opacity:0}}
+.fheart,.fbub{opacity:0;animation:fup 1.4s ease-out forwards}@keyframes fup{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-80px)}}
+.zz{font:800 18px "Baloo 2",sans-serif;fill:#d9d0f2}.bub circle{animation:tw 2s infinite}
+@media(prefers-reduced-motion:reduce){.pbob,.pbird.hop,.bub circle{animation:none}.fdrop,.fheart,.fbub{animation-duration:.01s}}
 .empty{color:var(--soft);font-size:14px;text-align:center;padding:14px}
 </style>
 </head>
@@ -124,6 +140,14 @@ input[type=file]{padding:8px;font-size:14px}
  <div class="login" id="login" hidden><div class="lcard"><svg viewBox="0 0 200 220" aria-hidden="true"><use href="#witch"/></svg><h2>CharB本島</h2><p>只有四位島民的 Google 帳號可以進入</p><button class="go" id="loginBtn">用 Google 登入</button><p class="lerr" id="loginErr" role="alert"></p></div></div>
  <div class="pop" id="pop" hidden><div class="pcard"><p class="pk">回憶金庫跳出了一張照片</p><h2 id="popT"></h2><img id="popImg" alt="回憶照片"><p id="popS"></p><div class="row"><button class="go alt" id="popX">關閉</button><button class="go" id="popGo">去回憶金庫</button></div></div></div>
  <div class="lb" id="lb" hidden><img id="lbImg" alt="放大的照片"></div>
+ <div class="home" id="home" hidden>
+  <div class="hh"><button class="x2" id="homeX" aria-label="回到島上">‹ 島上</button><div><h2 id="petT"></h2><small id="petLv"></small></div><label class="hme">我是<select id="homeMe"></select></label></div>
+  <div class="roombox" id="roomBox"></div>
+  <p class="say" id="petSay"></p>
+  <div class="pbars" id="petBars"></div>
+  <div class="acts"><button data-hp="feed">餵食</button><button data-hp="pet">摸摸</button><button data-hp="bath">洗澡</button><button data-hp="deco">裝飾</button><button data-hp="log">紀錄</button></div>
+  <div class="ppanel" id="petPanel"></div>
+ </div>
  <section class="sheet" id="sheet" aria-live="polite">
   <div class="sh-h"><div class="ico" id="shIco"></div><div><h2 id="shT"></h2><p id="shS"></p></div><button class="x" id="shX" aria-label="關閉">×</button></div>
   <div class="sh-b" id="shB"></div>
@@ -175,7 +199,7 @@ input[type=file]{padding:8px;font-size:14px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='fantrance-v1';
-const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],memories:[],dates:[],meet:''});
+const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],memories:[],dates:[],pet:null,meet:''});
 const LISTS=['diary','capsules','memories','dates'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let S=fresh(),mode='local',db=null,cfgReady=false,cfgQ=Promise.resolve();
@@ -252,16 +276,17 @@ const B={
  tower:{x:110,y:290,bird:[150,318],svg:`<ellipse cx="0" cy="6" rx="46" ry="12" fill="#c99a52" opacity=".4"/><polygon points="-42,0 -30,-12 30,-12 42,0 30,10 -30,10" fill="#1f3460"/><polygon points="-42,0 -30,-12 30,-12 42,0" fill="#2e4c86"/>${[-34,-14,6,26].map(x=>`<rect x="${x}" y="-20" width="8" height="10" fill="#1f3460"/>`).join('')}${rungs}${helix}<g class="spark" fill="#e2534d">${[[-26,-30],[24,-44],[-20,-70],[22,-90],[-30,-60]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('')}</g><g class="spark" fill="#6fc4ef">${[[-6,-172],[8,-184],[-2,-196],[12,-166]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="5" height="5" transform="rotate(30 ${p[0]} ${p[1]})"/>`).join('')}</g>${sign(0,-212,'時光塔')}`},
  tree:{x:300,y:230,bird:[236,226],svg:`<ellipse cx="0" cy="44" rx="40" ry="9" fill="#c99a52" opacity=".4"/><polygon points="-9,44 9,44 7,-2 -7,-2" fill="#7a5a3c"/><polygon points="-9,44 -22,48 -6,36" fill="#6a4c33"/><polygon points="9,44 22,48 6,36" fill="#6a4c33"/><polygon points="-40,-4 -16,-16 0,-4 -24,6" fill="#3f8a6a"/><polygon points="40,-4 16,-16 0,-4 24,6" fill="#2f7458"/><rect x="-34" y="-8" width="64" height="6" fill="#9a7048"/><rect x="-24" y="-38" width="44" height="30" fill="#f6f2e8"/><polygon points="20,-38 32,-32 32,-6 20,-8" fill="#d9d2c2"/><rect x="-14" y="-30" width="12" height="10" fill="#7ec6dc"/><polygon points="-32,-36 -2,-70 28,-36" fill="#e2534d"/><polygon points="-2,-70 28,-36 36,-32" fill="#b83b3b"/><polygon points="22,-42 38,-62 50,-40" fill="#e86a5e"/><polygon points="30,44 44,22 58,44" fill="#e86a5e"/><polygon points="44,22 58,44 50,44" fill="#c34b45"/>${[0,8,16,24,32].map(y=>`<line x1="26" x2="36" y1="${y}" y2="${y}" stroke="#7a5a3c" stroke-width="2"/>`).join('')}<line x1="26" x2="26" y1="-4" y2="40" stroke="#7a5a3c" stroke-width="2"/><line x1="36" x2="36" y1="-4" y2="40" stroke="#7a5a3c" stroke-width="2"/>${sign(0,-86,'交換日記樹屋')}`},
  cottage:{x:262,y:360,bird:[196,382],svg:`<ellipse cx="4" cy="20" rx="58" ry="12" fill="#c99a52" opacity=".4"/><path d="M-60 -50 Q-20 -30 10 -56 Q40 -36 70 -46" stroke="#8b7d6b" fill="none"/>${[[-50,-45,'#e2534d'],[-36,-40,'#6fc4ef'],[-22,-38,'#f2b632'],[-6,-44,'#e2534d'],[20,-48,'#6fc4ef'],[36,-44,'#f2b632'],[54,-45,'#e2534d']].map(p=>`<polygon points="${p[0]-4},${p[1]} ${p[0]+4},${p[1]} ${p[0]},${p[1]+9}" fill="${p[2]}"/>`).join('')}<rect x="-44" y="-16" width="80" height="36" fill="#f6f2e8"/><polygon points="36,-16 56,-8 56,22 36,20" fill="#dcd5c4"/>${[0,1,2,3,4,5].map(i=>`<polygon points="${-48+i*16},-16 ${-32+i*16},-16 ${-24+i*16},-34 ${-40+i*16},-34" fill="${i%2?'#fff':'#e2534d'}"/>`).join('')}<rect x="-24" y="-64" width="22" height="30" fill="#f6f2e8"/><polygon points="-28,-64 -13,-84 2,-64" fill="#b83b3b"/><rect x="-18" y="-56" width="8" height="8" fill="#7ec6dc"/><rect x="-36" y="0" width="14" height="20" fill="#e2534d"/><rect x="0" y="-4" width="24" height="12" fill="#9fd3e6"/><polyline points="56,10 80,6 80,24 56,26" fill="none" stroke="#8b6a48" stroke-width="3"/>${sign(4,-100,'聚會小屋')}`},
- bank:{x:178,y:470,bird:[92,472],svg:`<ellipse cx="6" cy="34" rx="78" ry="14" fill="#c99a52" opacity=".4"/><polygon points="-56,34 -40,22 40,22 56,34" fill="#c9ced8"/><polygon points="-48,26 -36,16 36,16 48,26" fill="#e3e7ee"/><rect x="-56" y="-40" width="104" height="56" fill="#6e74d6"/><polygon points="48,-40 74,-28 74,22 48,16" fill="#4f55b4"/>${[-46,-26,-6,14,34].map(x=>`<rect x="${x}" y="-30" width="7" height="46" fill="#8f95ea"/>`).join('')}<rect x="54" y="-16" width="8" height="10" fill="#cfe7ff"/><rect x="64" y="-12" width="6" height="10" fill="#cfe7ff"/><polygon points="-64,-40 -50,-56 60,-56 76,-40" fill="#7c5a3a"/><polygon points="-56,-48 -46,-56 56,-56 66,-48" fill="#6aa84f"/><ellipse cx="-4" cy="-52" rx="20" ry="5" fill="#2e4c86"/><text x="-4" y="-48" text-anchor="middle" font-size="10" font-weight="900" fill="#f2b632">$</text><rect x="40" y="-70" width="22" height="14" fill="#cfe7ff" stroke="#4f55b4"/>${sign(4,-86,'回憶金庫')}`}
+ bank:{x:178,y:470,bird:[92,472],svg:`<ellipse cx="6" cy="34" rx="78" ry="14" fill="#c99a52" opacity=".4"/><polygon points="-56,34 -40,22 40,22 56,34" fill="#c9ced8"/><polygon points="-48,26 -36,16 36,16 48,26" fill="#e3e7ee"/><rect x="-56" y="-40" width="104" height="56" fill="#6e74d6"/><polygon points="48,-40 74,-28 74,22 48,16" fill="#4f55b4"/>${[-46,-26,-6,14,34].map(x=>`<rect x="${x}" y="-30" width="7" height="46" fill="#8f95ea"/>`).join('')}<rect x="54" y="-16" width="8" height="10" fill="#cfe7ff"/><rect x="64" y="-12" width="6" height="10" fill="#cfe7ff"/><polygon points="-64,-40 -50,-56 60,-56 76,-40" fill="#7c5a3a"/><polygon points="-56,-48 -46,-56 56,-56 66,-48" fill="#6aa84f"/><ellipse cx="-4" cy="-52" rx="20" ry="5" fill="#2e4c86"/><text x="-4" y="-48" text-anchor="middle" font-size="10" font-weight="900" fill="#f2b632">$</text><rect x="40" y="-70" width="22" height="14" fill="#cfe7ff" stroke="#4f55b4"/>${sign(4,-86,'回憶金庫')}`},
+ home:{x:322,y:478,bird:[262,488],svg:`<ellipse cx="4" cy="12" rx="46" ry="10" fill="#c99a52" opacity=".4"/><polygon points="-32,10 -32,-24 32,-24 32,10" fill="#e4dcf6"/><polygon points="32,-24 44,-19 44,14 32,10" fill="#b9acdf"/><path d="M-10 10V-6a10 10 0 0 1 20 0v16z" fill="#6b3fc9"/><circle cx="6" cy="2" r="2" fill="#f2b632"/><rect x="15" y="-16" width="11" height="11" rx="2" fill="#ffd27a"/><rect x="-27" y="-16" width="11" height="11" rx="2" fill="#ffd27a"/><polygon points="-44,-20 50,-20 16,-60 32,-86 2,-66" fill="#2a2343"/><polygon points="-44,-20 2,-66 16,-60 4,-20" fill="#3a3060"/><polygon points="-30,-28 40,-28 34,-36 -22,-36" fill="#6b3fc9"/><g class="spark" fill="#f2d36b"><polygon points="40,-90 42,-85 47,-83 42,-81 40,-76 38,-81 33,-83 38,-85"/></g><path d="M-36 0c-6-4-10 2-6 6" stroke="#7aa05a" stroke-width="3" fill="none"/>${sign(2,-104,'小魔女的家')}`}
 };
-const order=['tower','tree','cottage','bank'];
+const order=['tower','tree','cottage','bank','home'];
 const isl=$('#island');
 isl.innerHTML=`<g class="spark" fill="#fff" opacity=".8"><circle cx="40" cy="90" r="2"/><circle cx="360" cy="70" r="2.5"/><circle cx="380" cy="540" r="2"/></g>
 <ellipse cx="210" cy="580" rx="170" ry="14" fill="#2b2540" opacity=".08"/>${cliff}${top}
 ${tree(160,150,.9,1)}${tree(220,160,.8,2)}${tree(352,180,1,0)}${tree(382,232,.8,3)}${tree(60,240,.9,2)}${tree(30,330,.7,1)}
-${[[168,240],[345,295],[82,520],[312,465]].map(p=>rock(...p)).join('')}
+${[[168,240],[345,295],[82,520],[262,520]].map(p=>rock(...p)).join('')}
 ${order.map(k=>{const b=B[k];return `<g class="bld" data-k="${k}" tabindex="0" role="button" aria-label="${b.svg.match(/<text y="5" text-anchor="middle">([^<]+)/)[1]}"><g transform="translate(${b.x} ${b.y})">${b.svg}</g></g>`}).join('')}
-${tree(352,400,.9,1)}${tree(66,420,1,0)}${tree(282,440,.7,2)}${tree(380,470,.6,3)}${tree(64,560,.9,1)}
+${tree(374,352,.8,1)}${tree(66,420,1,0)}${tree(64,560,.9,1)}
 <g id="bird" style="transform:translate(205px,300px)"><g class="bob"><ellipse cx="0" cy="22" rx="16" ry="4" fill="#2b2540" opacity=".2"/><use href="#witch" x="-24" y="-36" width="48" height="56"/></g></g>`;
 
 /* ---------- 面板 ---------- */
@@ -332,12 +357,12 @@ function changed(){hud();paint()}
 function openSheet(k){cur=k;const v=V[k],c=ICO[k];$('#shT').textContent=v.t;$('#shS').textContent=v.s;
  $('#shIco').style.background=c[0];$('#shIco').innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26"><polygon points="12,3 21,9 18,20 6,20 3,9" fill="${c[1]}"/></svg>`;
  $('#shB').innerHTML=v.body();paint();$('#sheet').classList.add('on');$('#hint').style.display='none'}
-function fly(k){const b=B[k];$('#bird').style.transform=`translate(${b.bird[0]}px,${b.bird[1]}px)`;setTimeout(()=>openSheet(k),matchMedia('(prefers-reduced-motion:reduce)').matches?0:650)}
+function fly(k){const b=B[k];$('#bird').style.transform=`translate(${b.bird[0]}px,${b.bird[1]}px)`;setTimeout(()=>k==='home'?openHome():openSheet(k),matchMedia('(prefers-reduced-motion:reduce)').matches?0:650)}
 isl.addEventListener('click',e=>{const g=e.target.closest('.bld');if(g)fly(g.dataset.k)});
 isl.addEventListener('keydown',e=>{const g=e.target.closest('.bld');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fly(g.dataset.k)}});
 $('#shX').onclick=()=>{$('#sheet').classList.remove('on');cur=null};
 $('#dDiary').onclick=()=>fly('tree');$('#dMeet').onclick=()=>fly('cottage');$('#meBtn').onclick=()=>openSheet('me');
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#shX').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(homeOn)closeHome();else $('#shX').click()}});
 $('#shB').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,id=f.id,btn=f.querySelector('.go');
  if(id==='fM'){S.meet=$('#mDate').value;saveCfg();return}
  if(id==='fV'){const d=$('#vDate').value;if(!d)return;if(S.dates.some(x=>x.date===d)){toast('這個日期已經在投票裡了');return}
@@ -369,6 +394,128 @@ $('#popX').onclick=()=>{$('#pop').hidden=true};$('#popGo').onclick=()=>{$('#pop'
 $('#popImg').onclick=e=>{if(e.target.src)showLb(e.target.src)};
 hud();
 
+/* ---------- 小魔女的家（電子雞） ---------- */
+const STY=[['muji','無印風'],['latin','拉丁風'],['ancient','古代風'],['witch','魔女風']];
+const STYID=STY.map(s=>s[0]);
+const SLOTS=[['room','房間'],['window','窗戶'],['art','牆飾'],['lamp','吊燈'],['bed','床'],['seat','沙發'],['table','桌子'],['rug','地毯'],['plant','植物']];
+const VB={room:'0 0 360 420',window:'28 28 114 134',art:'218 40 114 112',lamp:'128 0 104 112',bed:'6 186 156 128',seat:'214 196 142 118',table:'20 296 132 110',rug:'62 322 256 84',plant:'284 278 76 132'};
+const planks=(c,bg)=>`<rect y="210" width="360" height="210" fill="${bg}"/>${[-60,0,60,120,180,240,300,360,420].map(x=>`<line x1="${x*0.62+68}" y1="210" x2="${x}" y2="420" stroke="${c}" stroke-width="2"/>`).join('')}`;
+const F={
+ room:{
+  muji:`<rect width="360" height="212" fill="#efe8dc"/>${planks('#c9ae86','#dcc4a0')}<rect y="203" width="360" height="9" fill="#d3c2a4"/>`,
+  latin:`<rect width="360" height="212" fill="#f2b27a"/><rect y="150" width="360" height="12" fill="#2bb3a3"/>${[...Array(18)].map((_,i)=>`<polygon points="${i*20},162 ${i*20+10},174 ${i*20+20},162" fill="${['#e2457a','#f2d36b','#2bb3a3'][i%3]}"/>`).join('')}<rect y="210" width="360" height="210" fill="#d9774a"/>${[240,275,315,365].map(y=>`<line x1="0" x2="360" y1="${y}" y2="${y}" stroke="#b85a35" stroke-width="2"/>`).join('')}${[-60,0,60,120,180,240,300,360,420].map(x=>`<line x1="${x*0.62+68}" y1="210" x2="${x}" y2="420" stroke="#b85a35" stroke-width="2"/>`).join('')}`,
+  ancient:`<rect width="360" height="212" fill="#efe0c0"/><rect width="360" height="16" fill="#5a2e1e"/><rect width="14" height="212" fill="#6b3a24"/><rect x="346" width="14" height="212" fill="#6b3a24"/>${planks('#5a3420','#7a4a2c')}<rect y="203" width="360" height="9" fill="#4a2616"/>`,
+  witch:`<rect width="360" height="212" fill="#3d3163"/>${[[30,180],[110,170],[200,22],[330,180],[160,150],[300,20]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#f2d36b" opacity=".8"/>`).join('')}${planks('#3a3158','#2b2444')}<rect y="203" width="360" height="9" fill="#231d38"/>`},
+ window:{
+  muji:`<rect x="38" y="42" width="94" height="108" rx="3" fill="#c9a679"/><rect x="45" y="49" width="80" height="94" fill="#cfe6f0"/><path d="M85 49v94M45 96h80" stroke="#c9a679" stroke-width="5"/><path d="M114 42h22v116h-14z" fill="#ece6da"/>`,
+  latin:`<path d="M46 150V82a39 39 0 0 1 78 0v68z" fill="#fff6e0"/><path d="M52 146V84a33 33 0 0 1 66 0v62z" fill="#8fd3f0"/><rect x="26" y="62" width="22" height="88" fill="#2bb3a3"/><rect x="122" y="62" width="22" height="88" fill="#2bb3a3"/><rect x="44" y="146" width="82" height="12" fill="#c4562f"/>${[54,70,86,102,116].map((x,i)=>`<circle cx="${x}" cy="142" r="6" fill="${['#e2457a','#f2d36b'][i%2]}"/>`).join('')}`,
+  ancient:`<circle cx="85" cy="96" r="54" fill="#5a2e1e"/><circle cx="85" cy="96" r="46" fill="#e8f1e6"/><path d="M60 140c4-30 8-60 6-90M66 70l14-8M64 96l16-6M100 140c2-26 0-52-6-76M96 86l14-6" stroke="#5f8f5a" stroke-width="3" fill="none"/><path d="M39 96h92M85 50v92" stroke="#5a2e1e" stroke-width="3" opacity=".7"/>`,
+  witch:`<path d="M40 152V86l45-50 45 50v66z" fill="#6b3fc9"/><path d="M48 146V89l37-41 37 41v57z" fill="#151233"/><circle cx="96" cy="82" r="16" fill="#f2d36b"/><circle cx="103" cy="77" r="14" fill="#151233"/>${[[62,110],[74,130],[106,124]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#fff"/>`).join('')}`},
+ art:{
+  muji:`<rect x="238" y="56" width="74" height="74" fill="#fbf8f2" stroke="#c9a679" stroke-width="5"/><circle cx="292" cy="82" r="8" fill="#e8b48a"/><path d="M246 118l22-26 14 14 10-8 14 20" stroke="#8a857c" stroke-width="3" fill="none"/>`,
+  latin:`${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,x=275+Math.cos(a)*46,y=94+Math.sin(a)*46,x1=275+Math.cos(a-.26)*30,y1=94+Math.sin(a-.26)*30,x2=275+Math.cos(a+.26)*30,y2=94+Math.sin(a+.26)*30;return `<polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="${['#e2457a','#f2b632','#2bb3a3'][i%3]}"/>`}).join('')}<circle cx="275" cy="94" r="31" fill="#f2b632"/><circle cx="275" cy="94" r="22" fill="#cfe6f0"/>`,
+  ancient:`<rect x="252" y="46" width="46" height="8" rx="3" fill="#3a1f14"/><rect x="256" y="54" width="38" height="86" fill="#f6efdc"/><rect x="252" y="140" width="46" height="8" rx="3" fill="#3a1f14"/><path d="M260 118l10-22 8 10 8-18 6 30z" fill="#7d8a86"/><path d="M262 124h28" stroke="#a9b3ae" stroke-width="2"/><rect x="284" y="60" width="6" height="14" fill="#b8322a"/>`,
+  witch:`<rect x="228" y="118" width="94" height="8" fill="#4a3a2a"/><rect x="236" y="88" width="14" height="30" rx="3" fill="#7ed08a" opacity=".85"/><rect x="240" y="80" width="6" height="9" fill="#a37b52"/><circle cx="270" cy="104" r="14" fill="#e2457a" opacity=".85"/><rect x="266" y="84" width="8" height="8" fill="#a37b52"/><circle cx="302" cy="102" r="16" fill="#9fd8ff" opacity=".75"/><ellipse cx="302" cy="118" rx="13" ry="4" fill="#2b2444"/><path d="M234 56c10 10 20 10 30 0M268 56c10 10 20 10 30 0" stroke="#6fc4ef" stroke-width="2" fill="none"/>`},
+ lamp:{
+  muji:`<line x1="180" y1="0" x2="180" y2="40" stroke="#8a857c" stroke-width="2"/><ellipse cx="180" cy="74" rx="40" ry="30" fill="#fff8e8" opacity=".35"/><rect x="160" y="40" width="40" height="46" rx="12" fill="#fbf6ea" stroke="#e6dccb"/><path d="M164 52h32M164 63h32M164 74h32" stroke="#ebe2d2"/>`,
+  latin:`<line x1="180" y1="0" x2="180" y2="38" stroke="#4a3a2a" stroke-width="2"/><ellipse cx="180" cy="78" rx="44" ry="30" fill="#ffd27a" opacity=".3"/><circle cx="180" cy="66" r="26" fill="#f2b632"/>${[0,1,2,3,4,5].map(i=>`<polygon points="180,66 ${180+Math.cos(i*1.047)*26},${66+Math.sin(i*1.047)*26} ${180+Math.cos(i*1.047+1.047)*26},${66+Math.sin(i*1.047+1.047)*26}" fill="${['#e2457a','#2bb3a3','#6b3fc9'][i%3]}" opacity=".85"/>`).join('')}<rect x="172" y="36" width="16" height="6" fill="#4a3a2a"/>`,
+  ancient:`<line x1="180" y1="0" x2="180" y2="30" stroke="#3a1f14" stroke-width="2"/><ellipse cx="180" cy="66" rx="46" ry="34" fill="#ffb36b" opacity=".25"/><rect x="164" y="30" width="32" height="7" fill="#d4a84b"/><ellipse cx="180" cy="62" rx="30" ry="26" fill="#c8302a"/><path d="M168 38c-6 16-6 32 0 48M192 38c6 16 6 32 0 48" stroke="#a52520" fill="none"/><rect x="164" y="86" width="32" height="7" fill="#d4a84b"/><path d="M176 93v18M180 93v20M184 93v18" stroke="#d4a84b" stroke-width="2"/>`,
+  witch:`${[[150,52],[180,38],[210,58]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]-14}" rx="14" ry="16" fill="#ffd27a" opacity=".3"/><rect x="${p[0]-6}" y="${p[1]}" width="12" height="34" rx="2" fill="#f3ead8"/><path d="M${p[0]} ${p[1]-14}c6 6 4 12 0 14c-4-2-6-8 0-14z" fill="#f2b632"/>`).join('')}`},
+ bed:{
+  muji:`<rect x="18" y="238" width="128" height="52" fill="#d8b98c"/><rect x="18" y="226" width="12" height="70" fill="#c9a679"/><rect x="24" y="242" width="120" height="22" rx="6" fill="#fbf8f2"/><rect x="58" y="250" width="88" height="34" rx="6" fill="#b9b4aa"/><rect x="28" y="236" width="30" height="16" rx="6" fill="#fff"/><rect x="24" y="290" width="8" height="10" fill="#c9a679"/><rect x="136" y="290" width="8" height="10" fill="#c9a679"/>`,
+  latin:`<path d="M16 290V230a30 30 0 0 1 60 0v60z" fill="#2bb3a3"/><rect x="18" y="252" width="132" height="40" fill="#c4562f"/><rect x="22" y="246" width="126" height="20" rx="6" fill="#fff6e0"/>${['#e2457a','#f2b632','#2bb3a3','#6b3fc9','#e2457a'].map((c,i)=>`<rect x="${62+i*17}" y="250" width="17" height="34" fill="${c}"/>`).join('')}<rect x="28" y="236" width="30" height="16" rx="6" fill="#f2d36b"/>`,
+  ancient:`<rect x="16" y="210" width="8" height="90" fill="#4a2616"/><rect x="142" y="210" width="8" height="90" fill="#4a2616"/><rect x="14" y="204" width="138" height="10" fill="#5a2e1e"/><path d="M24 214c0 30 14 36 30 36M142 214c0 30-14 36-30 36" fill="#b8322a" opacity=".9"/><rect x="22" y="256" width="122" height="34" fill="#5a2e1e"/><rect x="26" y="248" width="114" height="16" rx="4" fill="#e9d3a8"/><rect x="60" y="252" width="80" height="26" rx="5" fill="#b8322a"/><path d="M66 262h68" stroke="#d4a84b" stroke-width="2"/>`,
+  witch:`<rect x="16" y="200" width="7" height="100" fill="#1b1630"/><rect x="143" y="200" width="7" height="100" fill="#1b1630"/><path d="M16 202h134l-10 16H26z" fill="#6b3fc9"/><path d="M24 218c4 20 2 30-6 40M142 218c-4 20-2 30 6 40" stroke="#6b3fc9" stroke-width="6" fill="none"/><rect x="22" y="256" width="122" height="34" fill="#231d38"/><rect x="26" y="248" width="114" height="16" rx="4" fill="#d9d0f2"/><rect x="58" y="252" width="84" height="28" rx="5" fill="#3b2f66"/>${[[72,262],[96,270],[122,260]].map(p=>`<polygon points="${p[0]},${p[1]-5} ${p[0]+2},${p[1]-1} ${p[0]+6},${p[1]} ${p[0]+2},${p[1]+1} ${p[0]},${p[1]+5} ${p[0]-2},${p[1]+1} ${p[0]-6},${p[1]} ${p[0]-2},${p[1]-1}" fill="#f2d36b"/>`).join('')}`},
+ seat:{
+  muji:`<rect x="226" y="248" width="120" height="36" rx="8" fill="#e6ded0"/><rect x="230" y="226" width="112" height="30" rx="10" fill="#efe8dc"/><rect x="222" y="244" width="16" height="40" rx="6" fill="#ddd3c2"/><rect x="334" y="244" width="16" height="40" rx="6" fill="#ddd3c2"/><rect x="232" y="284" width="6" height="12" fill="#c9a679"/><rect x="334" y="284" width="6" height="12" fill="#c9a679"/><rect x="304" y="236" width="26" height="22" rx="6" fill="#b9b4aa"/>`,
+  latin:`<rect x="224" y="226" width="124" height="34" rx="14" fill="#2bb3a3"/><rect x="226" y="252" width="120" height="34" rx="8" fill="#239b8d"/><rect x="220" y="246" width="16" height="40" rx="7" fill="#2bb3a3"/><rect x="336" y="246" width="16" height="40" rx="7" fill="#2bb3a3"/><rect x="240" y="234" width="26" height="24" rx="5" fill="#e2457a"/><path d="M240 246h26" stroke="#f2d36b" stroke-width="3"/><rect x="300" y="234" width="26" height="24" rx="5" fill="#f2b632"/><path d="M300 246h26" stroke="#e2457a" stroke-width="3"/><rect x="232" y="286" width="6" height="10" fill="#4a3a2a"/><rect x="334" y="286" width="6" height="10" fill="#4a3a2a"/>`,
+  ancient:`${[236,292].map(x=>`<path d="M${x} 262c0-30 46-30 46 0" stroke="#5a2e1e" stroke-width="7" fill="none"/><rect x="${x+16}" y="236" width="14" height="28" fill="#6b3a24"/><rect x="${x-2}" y="262" width="50" height="10" fill="#5a2e1e"/><rect x="${x+2}" y="256" width="42" height="8" rx="3" fill="#b8322a"/><rect x="${x}" y="272" width="6" height="26" fill="#4a2616"/><rect x="${x+40}" y="272" width="6" height="26" fill="#4a2616"/>`).join('')}`,
+  witch:`<path d="M244 284V230c0-24 76-24 76 0v54z" fill="#4a2d8f"/><path d="M252 280v-46c0-16 60-16 60 0v46z" fill="#6b3fc9"/><rect x="236" y="262" width="92" height="26" rx="8" fill="#5631a8"/><rect x="230" y="250" width="16" height="38" rx="7" fill="#4a2d8f"/><rect x="318" y="250" width="16" height="38" rx="7" fill="#4a2d8f"/>${[260,282,304].map(x=>`<circle cx="${x}" cy="232" r="2.5" fill="#f2d36b"/>`).join('')}<rect x="240" y="288" width="7" height="10" fill="#f2b632"/><rect x="318" y="288" width="7" height="10" fill="#f2b632"/>`},
+ table:{
+  muji:`<ellipse cx="86" cy="352" rx="56" ry="16" fill="#d8b98c"/><rect x="40" y="352" width="6" height="34" fill="#c9a679"/><rect x="126" y="352" width="6" height="34" fill="#c9a679"/><ellipse cx="86" cy="350" rx="56" ry="14" fill="#e3c9a0"/><rect x="72" y="332" width="18" height="16" rx="4" fill="#fbf8f2"/><rect x="96" y="338" width="12" height="10" rx="3" fill="#b9b4aa"/>`,
+  latin:`<rect x="40" y="352" width="8" height="40" fill="#4a3a2a"/><rect x="124" y="352" width="8" height="40" fill="#4a3a2a"/><rect x="32" y="340" width="108" height="16" fill="#fff6e0"/>${[0,1,2,3,4,5].map(i=>`<rect x="${32+i*18}" y="340" width="18" height="16" fill="${['#2bb3a3','#f2b632'][i%2]}" opacity=".85"/><circle cx="${41+i*18}" cy="348" r="4" fill="#fff6e0"/>`).join('')}<ellipse cx="86" cy="334" rx="24" ry="8" fill="#c4562f"/><circle cx="76" cy="328" r="6" fill="#e2457a"/><circle cx="88" cy="326" r="6" fill="#f2b632"/><circle cx="98" cy="329" r="6" fill="#7ed08a"/>`,
+  ancient:`<rect x="30" y="348" width="112" height="12" fill="#5a2e1e"/><rect x="36" y="360" width="10" height="28" fill="#4a2616"/><rect x="126" y="360" width="10" height="28" fill="#4a2616"/><path d="M46 366h80" stroke="#4a2616" stroke-width="4"/><ellipse cx="78" cy="340" rx="14" ry="10" fill="#e8f1f4"/><path d="M90 336l10-4" stroke="#e8f1f4" stroke-width="3"/><path d="M70 334c4-4 12-4 16 0" stroke="#3d6fb6" stroke-width="2" fill="none"/>${[108,122].map(x=>`<rect x="${x}" y="338" width="9" height="9" rx="2" fill="#e8f1f4"/>`).join('')}`,
+  witch:`<path d="M44 392l12-30M128 392l-12-30M86 396v-30" stroke="#231d38" stroke-width="5"/><ellipse cx="86" cy="358" rx="44" ry="30" fill="#231d38"/><ellipse cx="86" cy="338" rx="40" ry="10" fill="#7ed08a"/><ellipse cx="86" cy="336" rx="46" ry="8" fill="none" stroke="#3b2f66" stroke-width="6"/><g class="bub">${[[70,326,5],[92,320,7],[104,328,4]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}" fill="#b9f2c0"/>`).join('')}</g>`},
+ rug:{
+  muji:`<ellipse cx="190" cy="366" rx="122" ry="34" fill="#e9e1d1"/><ellipse cx="190" cy="366" rx="108" ry="28" fill="none" stroke="#d3c7b0" stroke-width="2"/>`,
+  latin:`<polygon points="88,338 292,338 312,396 68,396" fill="#fff6e0"/>${['#e2457a','#f2b632','#2bb3a3','#6b3fc9','#e2457a','#f2b632'].map((c,i)=>`<polygon points="${88-i*3.3},${338+i*9.7} ${292+i*3.3},${338+i*9.7} ${292+(i+0.6)*3.3},${338+(i+0.6)*9.7} ${88-(i+0.6)*3.3},${338+(i+0.6)*9.7}" fill="${c}"/>`).join('')}`,
+  ancient:`<polygon points="86,336 294,336 316,398 64,398" fill="#9c2a24"/><polygon points="96,342 284,342 302,392 78,392" fill="none" stroke="#d4a84b" stroke-width="3"/><ellipse cx="190" cy="367" rx="34" ry="12" fill="none" stroke="#d4a84b" stroke-width="3"/>`,
+  witch:`<ellipse cx="190" cy="366" rx="122" ry="34" fill="#3b2f66"/><ellipse cx="190" cy="366" rx="100" ry="26" fill="none" stroke="#f2d36b" stroke-width="2" stroke-dasharray="4 6"/><path d="M178 360a14 10 0 1 0 22 10a12 9 0 1 1-22-10z" fill="#f2d36b"/>`},
+ plant:{
+  muji:`<path d="M300 400l4-40h36l4 40z" fill="#fbf8f2" stroke="#e1d8c7"/>${[[322,330,-20],[310,316,-40],[334,312,30],[322,296,0],[340,334,40]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="20" fill="#7aa05a" transform="rotate(${p[2]} ${p[0]} ${p[1]})"/>`).join('')}<path d="M322 360v-60" stroke="#6b8a4c" stroke-width="3"/>`,
+  latin:`<path d="M302 404l6-34h30l6 34z" fill="#c4562f"/><rect x="300" y="364" width="46" height="8" fill="#a5462a"/><rect x="314" y="300" width="18" height="66" rx="9" fill="#5fa86a"/><rect x="298" y="318" width="12" height="30" rx="6" fill="#5fa86a"/><path d="M304 344h12" stroke="#5fa86a" stroke-width="10"/><rect x="334" y="312" width="12" height="28" rx="6" fill="#5fa86a"/><circle cx="323" cy="298" r="7" fill="#e2457a"/>`,
+  ancient:`<path d="M300 404l-4-26h52l-4 26z" fill="#e8f1f4"/><path d="M306 390c8-6 16 6 24 0s12 4 14 0" stroke="#3d6fb6" stroke-width="2" fill="none"/><path d="M322 378c-4-20 10-30-2-48" stroke="#5a3420" stroke-width="6" fill="none"/>${[[304,336],[332,326],[318,312]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="18" ry="8" fill="#4f7d4a"/>`).join('')}`,
+  witch:`<path d="M302 404l4-34h36l4 34z" fill="#231d38"/>${[[312,350,10],[332,338,13],[322,358,7]].map(p=>`<rect x="${p[0]-2}" y="${p[1]}" width="4" height="${370-p[1]}" fill="#d9d0f2"/><ellipse cx="${p[0]}" cy="${p[1]}" rx="${p[2]}" ry="${p[2]*.6}" fill="#9be0dc"/><ellipse cx="${p[0]}" cy="${p[1]}" rx="${p[2]+5}" ry="${p[2]}" fill="#9be0dc" opacity=".25"/>`).join('')}`}
+};
+const FOOD=[['apple','蘋果',{hunger:15,joy:2,clean:0},'<circle cx="20" cy="23" r="13" fill="#e2534d"/><path d="M20 10c2-4 6-6 9-5" stroke="#6b8a4c" stroke-width="3" fill="none"/><ellipse cx="15" cy="18" rx="3" ry="5" fill="#fff" opacity=".5"/>'],
+ ['cake','草莓蛋糕',{hunger:25,joy:8,clean:-6},'<path d="M6 30l14-18 14 18z" fill="#fbe3c2"/><path d="M6 30h28v6H6z" fill="#f59aa8"/><circle cx="20" cy="11" r="5" fill="#e2534d"/>'],
+ ['fish','小魚乾',{hunger:20,joy:4,clean:-2},'<path d="M4 20c8-10 22-10 28 0c-6 10-20 10-28 0z" fill="#9fb6c8"/><path d="M32 20l6-7v14z" fill="#7d96a8"/><circle cx="12" cy="18" r="2" fill="#2b2540"/>'],
+ ['potion','魔法藥水',{hunger:10,joy:15,clean:0},'<rect x="15" y="4" width="10" height="8" fill="#a37b52"/><path d="M14 12h12v4l7 10a8 8 0 0 1-7 12H14a8 8 0 0 1-7-12l7-10z" fill="#6b3fc9"/><circle cx="17" cy="28" r="3" fill="#d9d0f2"/>']];
+const defPet=()=>({name:'',hunger:80,joy:80,clean:80,at:Date.now(),xp:0,furn:Object.fromEntries(SLOTS.map(s=>[s[0],'muji'])),log:[]});
+function cleanPet(v){if(!v||typeof v!=='object')return null;const d=defPet(),f={};SLOTS.forEach(([k])=>{f[k]=STYID.includes(v.furn&&v.furn[k])?v.furn[k]:'muji'});
+ return {name:typeof v.name==='string'?v.name.slice(0,16):'',hunger:Number.isFinite(+v.hunger)?+v.hunger:d.hunger,joy:Number.isFinite(+v.joy)?+v.joy:d.joy,clean:Number.isFinite(+v.clean)?+v.clean:d.clean,
+  at:num(v.at)||Date.now(),xp:num(v.xp),furn:f,log:Array.isArray(v.log)?v.log.slice(0,20).map(l=>({who:num(l&&l.who),what:String((l&&l.what)||'').slice(0,40),ts:num(l&&l.ts)})):[]}}
+const pet=()=>S.pet||defPet();
+const clamp=v=>Math.max(0,Math.min(100,v));
+function petNow(){const p=pet(),h=Math.max(0,(Date.now()-p.at)/36e5);return {hunger:clamp(p.hunger-4*h),joy:clamp(p.joy-3*h),clean:clamp(p.clean-2*h)}}
+const petName=()=>pet().name||'小魔女';
+const lvOf=xp=>1+Math.floor(Math.sqrt(xp/3));
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};
+const isNight=()=>{const h=new Date().getHours();return h>=23||h<7};
+let petReady=true,petQ=Promise.resolve(),homeOn=false,homePanel='',decoSlot='room';
+function petSave(mut,what){if(be&&!petReady){toast('還在讀取小魔女的狀態，請稍等');return false}
+ const p={...pet(),...petNow(),at:Date.now()};mut(p);['hunger','joy','clean'].forEach(k=>p[k]=Math.round(clamp(p[k])));
+ if(what){p.xp=(p.xp||0)+1;p.log=[{who:meIdx,what,ts:Date.now()},...(p.log||[])].slice(0,20)}
+ p.furn={...p.furn};S.pet=p;
+ if(be){const body=JSON.parse(JSON.stringify(p));petQ=petQ.then(()=>be.pet(body)).catch(fail)}else saveLocal();
+ paintHome();return true}
+function onPet(v,fromCache){S.pet=cleanPet(v);if(!fromCache)petReady=true;paintHome()}
+function roomSVG(f,id){return `<svg viewBox="0 0 360 420" ${id?`id="${id}"`:''} role="img" aria-label="${esc(petName())}的房間">${F.room[f.room]}${F.window[f.window]}${F.art[f.art]}${F.lamp[f.lamp]}${F.bed[f.bed]}${F.seat[f.seat]}${F.rug[f.rug]}${F.table[f.table]}${F.plant[f.plant]}
+ <g id="petDirt"></g><g id="petBird" class="pbird"><g class="pbob"><ellipse cx="190" cy="350" rx="34" ry="7" fill="#2b2540" opacity=".2"/><use href="#witch" x="146" y="250" width="88" height="100"/></g></g><g id="petMood"></g><g id="fx"></g><rect id="petNightR" width="360" height="420" fill="#0b0920" opacity="0" pointer-events="none"/></svg>`}
+const bar=(k,label,v,c)=>`<div class="pbar"><span>${label}</span><div><i style="width:${v}%;background:${v<30?'#e2534d':c}"></i></div><b>${Math.round(v)}</b></div>`;
+function petLine(n){if(isNight())return '呼…呼…（睡著了，輕輕摸就好）';
+ if(n.hunger<30)return '肚子好餓……有人可以餵我嗎？';if(n.clean<30)return '身上黏黏的，好想洗澡。';if(n.joy<30)return '好無聊，陪我玩嘛～';
+ const last=pet().log[0];const L=['今天也是魔法滿滿的一天！','家裡變得好漂亮，謝謝你們！','好想念大家一起聚會的時候。','帽子上的芽好像又長高了一點。'];
+ if(last&&Date.now()-last.ts<36e5*6)L.push(`${who(last.who)} 剛剛有來看我！`);return L[Math.floor(Date.now()/6e4)%L.length]}
+function paintHome(){if(!homeOn)return;const p=pet(),n=petNow(),f=p.furn;
+ const host=$('#roomBox');if(host.dataset.sig!==JSON.stringify(f)){host.innerHTML=roomSVG(f,'room');host.dataset.sig=JSON.stringify(f)}
+ $('#petT').textContent=petName()+'的家';const lv=lvOf(p.xp);$('#petLv').textContent=`親密度 Lv.${lv}`;
+ $('#petBars').innerHTML=bar('hunger','飽足',n.hunger,'#f2b632')+bar('joy','心情',n.joy,'#f27a9c')+bar('clean','乾淨',n.clean,'#6fc4ef');
+ $('#petSay').textContent=petLine(n);
+ $('#petDirt').innerHTML=n.clean<40?[[120,380],[250,392],[214,346],[90,400]].slice(0,n.clean<20?4:2).map(q=>`<ellipse cx="${q[0]}" cy="${q[1]}" rx="12" ry="4" fill="#7a6a55" opacity=".45"/>`).join(''):'';
+ const night=isNight();$('#petNightR').setAttribute('opacity',night?'.45':'0');
+ $('#petMood').innerHTML=night?'<text x="236" y="262" class="zz">Z z</text>':n.hunger<30||n.joy<30||n.clean<30?'<path d="M240 262c-6 10-6 16 0 18c6-2 6-8 0-18z" fill="#6fc4ef"/>':n.joy>75?'<path d="M240 258c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="#f27a9c"/>':'';
+ document.querySelectorAll('#homeMe option').forEach(o=>o.textContent=who(o.value));
+ paintPanel()}
+function paintPanel(){const el=$('#petPanel');const p=pet();
+ document.querySelectorAll('[data-hp]').forEach(b=>b.classList.toggle('on',b.dataset.hp===homePanel));
+ if(homePanel==='feed')el.innerHTML=`<div class="foods">${FOOD.map(f=>`<button data-food="${f[0]}"><svg viewBox="0 0 40 40" aria-hidden="true">${f[3]}</svg><span>${f[1]}</span><small>飽足 +${f[2].hunger}${f[2].joy?` 心情 +${f[2].joy}`:''}</small></button>`).join('')}</div>`;
+ else if(homePanel==='deco')el.innerHTML=`<div class="chips">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${decoSlot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
+  <div class="deco">${STY.map(s=>`<button data-sty="${s[0]}" class="${p.furn[decoSlot]===s[0]?'on':''}"><svg viewBox="${VB[decoSlot]}" aria-hidden="true">${decoSlot==='room'?F.room[s[0]]:F.room[p.furn.room]+F[decoSlot][s[0]]}</svg><span>${s[1]}</span></button>`).join('')}</div>
+  <p class="psm">整套換成：${STY.map(s=>`<button class="go alt mini" data-all="${s[0]}">${s[1]}</button>`).join('')}</p>`;
+ else if(homePanel==='log')el.innerHTML=`<label for="petName">幫小魔女取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
+  <h3>最近的照顧紀錄</h3>${p.log.length?`<ul class="list">${p.log.map(l=>`<li><div class="meta"><b>${esc(who(l.who))}</b><span>${esc(l.what)}</span><span style="margin-left:auto">${ago(l.ts)}</span></div></li>`).join('')}</ul>`:'<p class="empty">還沒有人來照顧過，當第一個吧。</p>'}`;
+ else el.innerHTML=''}
+function fx(kind,icon){const g=$('#fx');if(!g)return;const n=document.createElementNS('http://www.w3.org/2000/svg','g');
+ n.innerHTML=kind==='food'?`<g class="fdrop"><g transform="translate(170 150)">${icon}</g></g>`:kind==='heart'?[0,1,2].map(i=>`<path class="fheart" style="animation-delay:${i*.18}s" d="M${170+i*20} 260c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="#f27a9c"/>`).join(''):[0,1,2,3,4].map(i=>`<circle class="fbub" style="animation-delay:${i*.12}s" cx="${150+i*20}" cy="${300-i%2*20}" r="${6+i%3*3}" fill="#cfefff" stroke="#9fd8ff"/>`).join('');
+ g.append(n);const b=$('#petBird');b.classList.remove('hop');void b.getBBox();b.classList.add('hop');setTimeout(()=>n.remove(),1600)}
+function openHome(){homeOn=true;$('#homeMe').innerHTML=opts(meIdx);$('#home').hidden=false;$('#roomBox').dataset.sig='';paintHome();$('#homeX').focus()}
+function closeHome(){homeOn=false;$('#home').hidden=true;homePanel=''}
+$('#homeX').onclick=closeHome;
+$('#home').addEventListener('click',e=>{const t=e.target;
+ const hp=t.closest('[data-hp]');if(hp){const k=hp.dataset.hp;
+  if(k==='pet'){if(petSave(p=>{p.joy+=12},'摸摸了'+petName()))fx('heart');return}
+  if(k==='bath'){if(petSave(p=>{p.clean=100;p.joy-=3},'幫'+petName()+'洗了澡'))fx('bubble');return}
+  homePanel=homePanel===k?'':k;paintPanel();return}
+ const fd=t.closest('[data-food]');if(fd){const f=FOOD.find(x=>x[0]===fd.dataset.food);if(f&&petSave(p=>{p.hunger+=f[2].hunger;p.joy+=f[2].joy;p.clean+=f[2].clean},'餵了'+f[1]))fx('food',f[3]);return}
+ const sl=t.closest('[data-slot]');if(sl){decoSlot=sl.dataset.slot;paintPanel();return}
+ const st=t.closest('[data-sty]');if(st){const s=st.dataset.sty,nm=STY.find(x=>x[0]===s)[1],sn=SLOTS.find(x=>x[0]===decoSlot)[1];petSave(p=>{p.furn={...p.furn,[decoSlot]:s}},`把${sn}換成${nm}`);return}
+ const al=t.closest('[data-all]');if(al){const s=al.dataset.all,nm=STY.find(x=>x[0]===s)[1];petSave(p=>{p.furn=Object.fromEntries(SLOTS.map(x=>[x[0],s]))},`把整個家換成${nm}`);return}
+ if(t.id==='petNameGo'){const v=$('#petName').value.trim().slice(0,16);petSave(p=>{p.name=v},v?`幫小魔女取名叫「${v}」`:'');toast(v?`現在叫「${v}」了`:'名字清掉了');return}
+ if(t.closest('#petBird')){if(petSave(p=>{p.joy+=6},'摸摸了'+petName()))fx('heart')}});
+$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}});
+setInterval(()=>{if(homeOn)paintHome()},60000);
+S.pet=cleanPet(S.pet);
 /* ---------- 安裝成 App ---------- */
 let instEvt=null,fbUser='';const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;paint()});
@@ -384,10 +531,11 @@ const onCfg=(v,fromCache,ok,m)=>{v=v||{};S.members=Array.isArray(v.members)&&v.m
  S.meet=typeof v.meet==='string'?v.meet:'';if(!fromCache)cfgReady=true;ok(m);changed()};
 async function startClaude(){let d=null;try{d=await window.claude.use('db')}catch(e){}
  if(!d)return false;db=d;mode='shared';S=fresh();changed();sync('連線中…','#f2b632');const {ok,err}=ok0();
- be={add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b),
+ petReady=false;be={pet:b=>db.doc('config/pet').set(b),add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b),
   putImg:async d=>{const r=db.collection('photos').doc();await r.set({data:d});return r.id},getImg:async id=>{const x=await db.doc('photos/'+id).get();return x.exists?x.data().data:null},
   delImg:id=>db.doc('photos/'+id).delete(),vote:(id,i,v)=>db.doc('dates/'+id).update({votes:{[i]:v}})};
  db.doc('config/main').onSnapshot(s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err);
+ db.doc('config/pet').onSnapshot(s=>onPet(s.data(),s.metadata.fromCache),err);
  LISTS.forEach(k=>db.collection(k).orderBy('ts','desc').onSnapshot(q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();if(k==='memories'&&!q.metadata.fromCache)memPop()},err));
  return true}
 async function startFirebase(cfg){sync('連線中…','#f2b632');
@@ -414,13 +562,14 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
  A.onAuthStateChanged(auth,u=>{subs.forEach(f=>f());subs=[];be=null;cfgReady=false;S=fresh();changed();
   if(!u){fbUser='';$('#login').hidden=false;sync('請先登入','#b7aed6');return}
   $('#login').hidden=true;fbUser=u.email||'';mode='firebase';const {ok,err}=ok0();
-  be={add:async(k,o)=>{if(k!=='capsules')return F.addDoc(F.collection(fs,k),o);
+  petReady=false;be={pet:b=>F.setDoc(F.doc(fs,'config','pet'),b),add:async(k,o)=>{if(k!=='capsules')return F.addDoc(F.collection(fs,k),o);
     const ref=F.doc(F.collection(fs,'capsules')),{text,...meta}=o;
     await F.setDoc(F.doc(fs,'capsuleText',ref.id),{text,openAt:F.Timestamp.fromDate(local(o.date))});await F.setDoc(ref,meta)},
    del:async(k,id)=>{await F.deleteDoc(F.doc(fs,k,id));if(k==='capsules')await F.deleteDoc(F.doc(fs,'capsuleText',id))},
    cfg:b=>F.setDoc(F.doc(fs,'config','main'),b),
    putImg:async d=>{const r=F.doc(F.collection(fs,'photos'));await F.setDoc(r,{data:d});return r.id},getImg:async id=>{const x=await F.getDoc(F.doc(fs,'photos',id));return x.exists()?x.data().data:null},
    delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v})};
+  subs.push(F.onSnapshot(F.doc(fs,'config','pet'),s=>onPet(s.data(),s.metadata.fromCache),err));
   subs.push(F.onSnapshot(F.doc(fs,'config','main'),{includeMetadataChanges:false},s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err));
   LISTS.forEach(k=>subs.push(F.onSnapshot(F.query(F.collection(fs,k),F.orderBy('ts','desc')),q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();if(k==='memories'&&!q.metadata.fromCache)memPop();
    if(k==='capsules')S.capsules.forEach(c=>{if(capText[c.id]===undefined&&local(c.date)<=today()){capText[c.id]='開封中…';

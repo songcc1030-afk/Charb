@@ -107,7 +107,10 @@ input[type=file]{padding:8px;font-size:14px}
 .x2{flex:none;display:flex;align-items:center;gap:2px;min-height:50px;border:0;border-radius:14px;background:var(--line);color:var(--ink);font:700 17px "Noto Sans TC";padding:0 14px 0 8px;cursor:pointer}.x2 svg{width:24px;height:24px}
 .hme{margin:0 0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;font-weight:500;white-space:nowrap;color:var(--soft)}.hme select{width:auto;padding:8px 10px;font-size:17px;font-weight:700}
 .fire{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:15px;font-weight:700}.fire svg{width:24px;height:24px;flex:none}
-.roombox{margin:8px auto 0;border-radius:20px;overflow:hidden;width:min(100%,calc(58dvh*360/420));aspect-ratio:360/420;box-shadow:0 6px 0 #0001}.roombox svg{width:100%;height:100%;display:block}
+.roombox{position:relative;margin:8px auto 0;border-radius:20px;overflow:hidden;width:min(100%,calc(58dvh*360/420));aspect-ratio:360/420;box-shadow:0 6px 0 #0001}.roombox>svg{width:100%;height:100%;display:block}
+.pdbtn{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;align-items:center;gap:1px;width:54px;padding:6px 0 4px;border:0;border-radius:14px;background:#fff8ecee;color:#2b2540;font:700 12px "Noto Sans TC";cursor:pointer;box-shadow:0 3px 0 #0002}.pdbtn svg{width:28px;height:28px}
+.pdbtn.on{box-shadow:0 0 0 3px var(--acc)}.pdbtn .dot{display:none;position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#e2453d;border:2px solid #fff}.pdbtn.new .dot{display:block}
+.plog{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:4px 12px}.plog summary{cursor:pointer;font-weight:800;font-size:17px;padding:8px 0;min-height:28px}.plog .list{margin-top:0}
 .say{display:block;position:relative;width:100%;text-align:left;cursor:pointer;background:light-dark(#fff,#1a1630);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 10px;font:500 16px/1.5 "Noto Sans TC",sans-serif;min-height:48px}
 .say::before{content:"";position:absolute;left:50%;top:-9px;width:16px;height:16px;background:inherit;border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);transform:translateX(-50%) rotate(45deg)}
 .pbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pl{display:flex;justify-content:space-between;font-size:14px}.pl b{font:800 15px "Baloo 2"}.pt{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px}.pt i{display:block;height:100%;border-radius:99px;transition:width .5s}
@@ -646,7 +649,14 @@ function greetLine(){const p=pet(),me=String(meIdx),nm=who(meIdx),seen=(p.seen||
  if(seen&&Date.now()-seen>2*864e5)return `${nm}！！你終於來了！我等你好久了！`;
  if(!seen)return `你好，${nm}！我是${petName()}，請多多指教！`;
  return h>=5&&h<11?`早安，${nm}！`:h<14?`午安，${nm}！吃飽了嗎？`:h<18?`${nm}來了！下午好～`:h<23?`晚安，${nm}！今天過得好嗎？`:`${nm}……這麼晚了還來看我呀。`}
-function petDiary(){const p=pet(),t0=today().getTime(),L=(p.log||[]).filter(l=>l.ts>=t0).reverse(),by={};
+function diarySig(){const t0=today().getTime(),p=pet();return `${tday()}:${(p.log||[]).filter(l=>l.ts>=t0).length}:${wishDone(p)?1:0}`}
+const diaryKey=()=>'charb-pdiary-'+meIdx;
+function diaryNew(){try{return localStorage.getItem(diaryKey())!==diarySig()}catch(e){return false}}
+function markDiary(){try{localStorage.setItem(diaryKey(),diarySig())}catch(e){}const b=$('#pdBtn');if(b)b.classList.remove('new')}
+function petDiary(off=0){const p=pet(),t0=today().getTime()-off*864e5,t1=t0+864e5,L=(p.log||[]).filter(l=>l.ts>=t0&&l.ts<t1).reverse(),by={};
+ if(off&&!L.length)return '';
+ if(off){L.forEach(l=>{(by[l.who]=by[l.who]||[]).push(l.what.replace(petName(),'我').replace('小魔女','我'))});const d=new Date(t0);
+  return [`${ymd(d).replace(/-/g,'/')}`,...Object.keys(by).map(i=>`${who(i)}${[...new Set(by[i])].slice(0,4).join('、')}。`)].map(x=>esc(x)).join('<br>')}
  L.forEach(l=>{(by[l.who]=by[l.who]||[]).push(l.what.replace(petName(),'我').replace('小魔女','我'))});
  const w=wx(),k=wxKind(w),m=mood(petNow()),parts=[`${tday().replace(/-/g,'/')}　天氣：${w?`${WXN[k]} ${w.t}°`:'不知道'}　心情：${MOODN[m]}`];
  if(!L.length)parts.push('今天還沒有人來看我……我乖乖地在家等大家。');
@@ -695,7 +705,8 @@ function roomSVG(f){return `<svg viewBox="0 0 360 420" role="img" aria-label="${
 const bar=(label,v,c)=>`<div class="pbar"><div class="pl"><span>${label}</span><b>${Math.round(v)}</b></div><div class="pt"><i style="width:${v}%;background:${v<30?'#e2534d':c}"></i></div></div>`;
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#f27a3a"/><path d="M12 12c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#f2d36b"/></svg>';
 function paintHome(){if(!homeOn)return;const p=pet(),n=petNow(),f=p.furn,lv=lvOf(p.xp),nx=LVX[lv];
- const host=$('#roomBox'),sig=JSON.stringify(f);if(host.dataset.sig!==sig){host.innerHTML=roomSVG(f);host.dataset.sig=sig}
+ const host=$('#roomBox'),sig=JSON.stringify(f);if(host.dataset.sig!==sig){host.innerHTML=roomSVG(f)+'<button class="pdbtn" id="pdBtn" data-hp="diary" type="button" aria-label="小魔女的日記本"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h18a2 2 0 0 1 2 2v22H8a2 2 0 0 1-2-2z" fill="#6b3fc9"/><path d="M8 24h18v4H8a2 2 0 0 1 0-4z" fill="#fff6e0"/><path d="M11 4v20" stroke="#4b2a96" stroke-width="2"/><path d="M18 10l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z" fill="#f2d36b"/></svg><span>日記</span><i class="dot"></i></button>';host.dataset.sig=sig}
+ {const db=$('#pdBtn');if(db)db.classList.toggle('new',homePanel!=='diary'&&diaryNew())}
  $('#petT').textContent=petName()+'的家';
  const sti=stageOf(lv);$('#petLv').textContent=`Lv.${lv} ${STAGES[sti][1]}・親密度 ${p.xp}/${XPMAX}`;
  const s=streakNow(p);$('#petFire').innerHTML=`${FLAME}<span>${s?`連續 ${s} 天`:'火花熄了'}・今天 ${visitors(p)}/4 人來過・出生第 ${ageDays(p)} 天</span>`;
@@ -720,14 +731,14 @@ function paintPanel(){const el=$('#petPanel');const p=pet(),lv=lvOf(p.xp);if(el.
  else if(homePanel==='deco')el.innerHTML=`<div class="chips sm">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${decoSlot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
   <div class="deco">${STY.map(s=>{const lock=lv<UNLOCK[s[0]];return `<button data-sty="${s[0]}" class="${p.furn[decoSlot]===s[0]?'on':''}${lock?' lock':''}" ${lock?'aria-disabled="true"':''}><svg viewBox="${VB[decoSlot]}" aria-hidden="true">${decoSlot==='room'?F.room[s[0]]:F.room[p.furn.room]+F[decoSlot][s[0]]}</svg><span>${lock?`Lv.${UNLOCK[s[0]]} 解鎖`:s[1]}</span></button>`}).join('')}</div>
   <p class="psm">整套換成：${STY.filter(s=>lv>=UNLOCK[s[0]]).map(s=>`<button class="go alt mini" data-all="${s[0]}">${s[1]}</button>`).join('')}</p>`;
- else if(homePanel==='more'){const md=myDay(p);el.innerHTML=`<h3>${esc(who(meIdx))}今天的任務</h3><ul class="list tasks">${TASKS.map(t=>{const cl=md.claimed.includes(t.id),ok=t.ok();return `<li><div class="meta"><b>${t.name}</b><span>親密度 +${t.xp}</span><span style="margin-left:auto">${cl?'<span class="badge">已領取</span>':ok?`<button class="go mini" data-claim="${t.id}">領取</button>`:esc(t.prog())}</span></div></li>`}).join('')}</ul>
+ else if(homePanel==='more'){const md=myDay(p);el.innerHTML=`<label for="petName">幫小魔女取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
+  <label for="petCity">她住哪個城市（看那裡的天氣決定心情）</label><select id="petCity">${Object.keys(CITY).map(c=>`<option value="${c}"${p.city===c?' selected':''}>${CITY[c][0]}</option>`).join('')}</select>
+  <h3>${esc(who(meIdx))}今天的任務</h3><ul class="list tasks">${TASKS.map(t=>{const cl=md.claimed.includes(t.id),ok=t.ok();return `<li><div class="meta"><b>${t.name}</b><span>親密度 +${t.xp}</span><span style="margin-left:auto">${cl?'<span class="badge">已領取</span>':ok?`<button class="go mini" data-claim="${t.id}">領取</button>`:esc(t.prog())}</span></div></li>`}).join('')}</ul>
   <p class="psm">家具解鎖：拉丁風 Lv.2、古代風 Lv.3、魔女風 Lv.4。親密度上限 ${XPMAX}，她會隨等級長大：${STAGES.map(x=>`Lv.${x[0]} ${x[1]}`).join('、')}。</p>
-  <h3>${esc(petName())}的日記</h3><div class="pdiary">${petDiary()}</div>
   <h3>她送的禮物（${(p.items||[]).length}）</h3>${(p.items||[]).length?`<div class="gifts">${p.items.map(g=>`<span>${esc(g.k)}・給${esc(who(g.who))}</span>`).join('')}</div>`:'<p class="empty">心情好的時候，她偶爾會送禮物給照顧她的人。</p>'}
   <h3>她學會的話（${(p.words||[]).length}）</h3>${(p.words||[]).length?`<ul class="list">${p.words.map((w,i)=>`<li><div class="meta"><b>「${esc(w.t)}」</b><span>${esc(who(w.who))}教的</span><button class="go alt mini" data-forget="${i}" style="margin-left:auto">忘掉</button></div></li>`).join('')}</ul>`:'<p class="empty">去「玩耍」教她說話吧，她會在聊天時說出來。</p>'}
-  <label for="petCity">她住哪個城市（看那裡的天氣決定心情）</label><select id="petCity">${Object.keys(CITY).map(c=>`<option value="${c}"${p.city===c?' selected':''}>${CITY[c][0]}</option>`).join('')}</select>
-  <label for="petName">幫小魔女取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
-  <h3>最近的照顧紀錄</h3>${p.log.length?`<ul class="list">${p.log.map(l=>`<li><div class="meta"><b>${esc(who(l.who))}</b><span>${esc(l.what)}</span><span style="margin-left:auto;white-space:nowrap">${ago(l.ts)}</span></div></li>`).join('')}</ul>`:'<p class="empty">還沒有人來照顧過，當第一個吧。</p>'}`}
+  <details class="plog"><summary>最近的照顧紀錄（${p.log.length}）</summary>${p.log.length?`<ul class="list">${p.log.map(l=>`<li><div class="meta"><b>${esc(who(l.who))}</b><span>${esc(l.what)}</span><span style="margin-left:auto;white-space:nowrap">${ago(l.ts)}</span></div></li>`).join('')}</ul>`:'<p class="empty">還沒有人來照顧過，當第一個吧。</p>'}</details>`}
+ else if(homePanel==='diary'){el.innerHTML=`<h3>${esc(petName())}的日記本</h3><div class="pdiary">${petDiary(0)}</div>${petDiary(1)?`<h3 class="psm" style="margin-top:14px">昨天</h3><div class="pdiary">${petDiary(1)}</div>`:''}<p class="psm">她會把大家今天來做的事寫進日記，有新內容時日記本會出現紅點。</p>`;markDiary()}
  else el.innerHTML=''}
 function fx(kind,icon){const g=$('#fx');if(!g)return;const n=document.createElementNS('http://www.w3.org/2000/svg','g');
  n.innerHTML=kind==='food'?`<g class="fdrop"><g transform="translate(170 150)">${icon}</g></g>`:kind==='heart'?[0,1,2].map(i=>`<path class="fheart" style="animation-delay:${i*.18}s" d="M${170+i*20} 260c-4-6-12-2-8 4l8 8 8-8c4-6-4-10-8-4z" fill="#f27a9c"/>`).join(''):[0,1,2,3,4].map(i=>`<circle class="fbub" style="animation-delay:${i*.12}s" cx="${150+i*20}" cy="${300-i%2*20}" r="${6+i%3*3}" fill="#cfefff" stroke="#9fd8ff"/>`).join('');
@@ -775,7 +786,7 @@ $('#home').addEventListener('click',e=>{const t=e.target;
   if(['pet','bath','feed','play'].includes(k)&&!sleepGate())return;
   if(k==='pet'){doPet();return}
   if(k==='bath'){if(petNow().clean>=95){toast('已經很乾淨了，不用洗啦');return}if(petSave(p=>{p.clean=100;p.joy-=3;wishHit(p,'bath')},'幫'+petName()+'洗了澡','bath')){fx('bubble');reactTo('laugh',['泡泡！好多泡泡！','洗香香～我現在是香香魔女！','不要沖到眼睛啦！'][Math.floor(Math.random()*3)])}return}
-  homePanel=homePanel===k?'':k;paintPanel();return}
+  homePanel=homePanel===k?'':k;paintPanel();if(k==='diary'&&homePanel)$('#petPanel').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const fd=t.closest('[data-food]');if(fd){const f=FOOD.find(x=>x[0]===fd.dataset.food);if(!f)return;if(!sleepGate())return;const n=petNow(),m=mood(n);
   if(f[0]==='med'){if(m!=='sick'){reactTo('yuck','我又沒生病！那個好苦，不要！');return}
    if(petSave(p=>{p.medAt=Date.now();p.joy-=4},'餵'+petName()+'吃了感冒糖漿','feed')){fx('food',f[3]);reactTo('yuck','好苦……可是好像好一點了。謝謝你照顧我。',4000)}return}

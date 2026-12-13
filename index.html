@@ -367,7 +367,7 @@ const V={
    if(!L.length)return '<p class="empty">金庫還是空的。把以前的合照、一起完成的作品放進來吧。</p>';
    const ys=[...new Set(L.map(m=>String(m.date).slice(0,4)))];
    return ys.map(y=>`<h3>${esc(y)}</h3><div class="grid">${L.filter(m=>String(m.date).slice(0,4)===y).map(m=>`<div class="mcard">${m.img?`<img data-img="${esc(m.img)}" alt="${esc(m.title)}">`:''}<div><div class="meta"><span class="badge">${esc(m.kind)}</span>${del('memories',m)}</div><b>${esc(m.title)}</b><div class="meta">${esc(m.date)}・${esc(who(m.who))}</div>${m.note?`<p>${esc(m.note)}</p>`:''}</div></div>`).join('')}</div>`).join('')}}},
- me:{t:'小魔女（名字待定）',s:'CharB本島的主角',body:()=>`
+ me:{get t(){return pet().name||'小魔女（名字待定）'},s:'CharB本島的主角',body:()=>`
   <svg viewBox="0 0 200 220" style="width:160px;display:block;margin:0 auto" aria-hidden="true"><use href="#witch"/></svg>
   <div class="tip">原本那隻水藍色小鳥，換上了<b>黑魔女的尖帽、斗篷和紫色領結</b>。頭上的 DNA 小芽還在，從帽尖長出來。點地圖上的建築，她會飛過去幫你開門。</div>
   <h3>資料存在哪裡</h3><div class="tip" data-live="where"></div>
@@ -574,7 +574,7 @@ const TASKS=[
  {id:'duo',name:'今天有 2 個人以上來看我',xp:4,ok:()=>visitors()>=2,prog:()=>`${visitors()}/2`}];
 let petReady=true,petQ=Promise.resolve(),homeOn=false,homePanel='',decoSlot='room',talkI=0;
 /* kind: feed/pet/bath 會算每日次數、連續天數；what 會寫進紀錄 */
-function petSave(mut,what,kind){if(be&&!petReady){toast('還在讀取小魔女的狀態，請稍等');return false}
+function petSave(mut,what,kind){if(be&&!petReady){toast(`還在讀取${petName()}的狀態，請稍等`);return false}
  const base=pet();if(kind&&LIM[kind]&&myDay(base)[kind]>=LIM[kind]){toast(`今天的${{feed:'餵食',pet:'摸摸',bath:'洗澡',play:'遊戲',talk:'互動'}[kind]}次數用完了，明天再來找我吧`);return false}
  wishJust=false;giftJust='';const p={...base,...petNow(),at:Date.now(),words:[...(base.words||[])],items:[...(base.items||[])],furn:{...base.furn},days:JSON.parse(JSON.stringify(base.days||{})),streak:{...(base.streak||{n:0,last:''})},seen:{...(base.seen||{})}};
  if(mut(p)===false)return false;
@@ -591,8 +591,14 @@ function petSave(mut,what,kind){if(be&&!petReady){toast('還在讀取小魔女�
  const lv1=lvOf(p.xp);if(lv1>lv0){const u=STY.find(s=>UNLOCK[s[0]]===lv1),st=STAGES.find(x=>x[0]===lv1);setTimeout(()=>toast(`親密度升到 Lv.${lv1}！${st?`她長大成「${st[1]}」了！`:''}${u?`解鎖了「${u[1]}」家具`:''}`),700)}
  if(wishJust)setTimeout(()=>{toast('完成她今天的願望！親密度 +5');reactTo('love','謝謝你記得我的願望！最喜歡你了！')},1300);
  if(giftJust){const g=giftJust;setTimeout(()=>toast(`她從斗篷裡拿出「${g}」送給你！（收藏在任務頁）`),2000)}
- paintHome();return true}
-function onPet(v,fromCache){S.pet=cleanPet(v);if(!fromCache)petReady=true;paintHome()}
+ nameSync();paintHome();return true}
+function onPet(v,fromCache){S.pet=cleanPet(v);if(!fromCache)petReady=true;nameSync();paintHome()}
+/* 改名後，島上招牌、提示和其他地方一起換 */
+function nameSync(){const n=petName(),t=n+'的家',sg=document.querySelector('.bld[data-k=home] .sign');
+ if(sg){const tx=sg.querySelector('text'),r=sg.querySelector('rect');if(tx&&tx.textContent!==t){tx.textContent=t;r.setAttribute('x',-t.length*8-10);r.setAttribute('width',t.length*16+20)}}
+ const h=$('#hint');if(h&&/會飛過去/.test(h.textContent))h.textContent=`點擊建築，${n}會飛過去`;
+ const db=$('#pdBtn');if(db)db.setAttribute('aria-label',n+'的日記本');
+ const sv=document.querySelector('#roomBox>svg');if(sv)sv.setAttribute('aria-label',n+'的房間')}
 /* 從日記、回憶、聚會資料找話題 */
 const STOP=/(玩|吃|喝|看|買|逛|走走|一趟|參加|拍|的時候|回來|上班|上課|了$|啦$)/;
 function placeOf(t){const m=String(t).match(/去了?([^\s，。！？、,.!?~～「」()（）]{2,14})/);if(!m)return '';let p=m[1];const i=p.search(STOP);if(i>=0)p=p.slice(0,i);return p.length>=2&&!/^(上班|上課|睡覺|洗澡|工作)/.test(p)?p.slice(0,10):''}
@@ -730,7 +736,7 @@ function paintPanel(){const el=$('#petPanel');const p=pet(),lv=lvOf(p.xp);if(el.
  else if(homePanel==='deco')el.innerHTML=`<div class="chips sm">${SLOTS.map(s=>`<button data-slot="${s[0]}" class="${decoSlot===s[0]?'on':''}">${s[1]}</button>`).join('')}</div>
   <div class="deco">${STY.map(s=>{const lock=lv<UNLOCK[s[0]];return `<button data-sty="${s[0]}" class="${p.furn[decoSlot]===s[0]?'on':''}${lock?' lock':''}" ${lock?'aria-disabled="true"':''}><svg viewBox="${VB[decoSlot]}" aria-hidden="true">${decoSlot==='room'?F.room[s[0]]:F.room[p.furn.room]+F[decoSlot][s[0]]}</svg><span>${lock?`Lv.${UNLOCK[s[0]]} 解鎖`:s[1]}</span></button>`}).join('')}</div>
   <p class="psm">整套換成：${STY.filter(s=>lv>=UNLOCK[s[0]]).map(s=>`<button class="go alt mini" data-all="${s[0]}">${s[1]}</button>`).join('')}</p>`;
- else if(homePanel==='more'){const md=myDay(p);el.innerHTML=`<label for="petName">幫小魔女取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
+ else if(homePanel==='more'){const md=myDay(p);el.innerHTML=`<label for="petName">幫她取名字</label><div class="row"><input id="petName" maxlength="16" value="${esc(p.name)}" placeholder="小魔女"><button class="go mini" id="petNameGo" style="flex:0 0 auto">取名</button></div>
   <label for="petCity">她住哪個城市（看那裡的天氣決定心情）</label><select id="petCity">${Object.keys(CITY).map(c=>`<option value="${c}"${p.city===c?' selected':''}>${CITY[c][0]}</option>`).join('')}</select>
   <h3>${esc(who(meIdx))}今天的任務</h3><ul class="list tasks">${TASKS.map(t=>{const cl=md.claimed.includes(t.id),ok=t.ok();return `<li><div class="meta"><b>${t.name}</b><span>親密度 +${t.xp}</span><span style="margin-left:auto">${cl?'<span class="badge">已領取</span>':ok?`<button class="go mini" data-claim="${t.id}">領取</button>`:esc(t.prog())}</span></div></li>`}).join('')}</ul>
   <p class="psm">家具解鎖：拉丁風 Lv.2、古代風 Lv.3、魔女風 Lv.4。親密度上限 ${XPMAX}，她會隨等級長大：${STAGES.map(x=>`Lv.${x[0]} ${x[1]}`).join('、')}。</p>
@@ -806,7 +812,7 @@ $('#home').addEventListener('click',e=>{const t=e.target;
  const st=t.closest('[data-sty]');if(st){const s=st.dataset.sty;if(lvOf(pet().xp)<UNLOCK[s]){toast(`親密度 Lv.${UNLOCK[s]} 才能用這套家具`);return}
   const nm=STY.find(x=>x[0]===s)[1],sn=SLOTS.find(x=>x[0]===decoSlot)[1];petSave(p=>{p.furn={...p.furn,[decoSlot]:s}},`把${sn}換成${nm}`);return}
  const al=t.closest('[data-all]');if(al){const s=al.dataset.all,nm=STY.find(x=>x[0]===s)[1];petSave(p=>{p.furn=Object.fromEntries(SLOTS.map(x=>[x[0],s]))},`把整個家換成${nm}`);return}
- if(t.id==='petNameGo'){const v=$('#petName').value.trim().slice(0,16);petSave(p=>{p.name=v},v?`幫小魔女取名叫「${v}」`:'');toast(v?`現在叫「${v}」了`:'名字清掉了');return}
+ if(t.id==='petNameGo'){const v=$('#petName').value.trim().slice(0,16);const old=petName();petSave(p=>{p.name=v},v?`把${old}改名叫「${v}」`:`把${old}的名字清掉`);toast(v?`現在叫「${v}」了`:'名字清掉了');return}
  if(t.closest('#petSay')){talkI++;paintHome();return}
  const gm=t.closest('[data-game]');if(gm){startGame(gm.dataset.game);return}
  if(t.closest('#petBird'))tapBird()});
@@ -826,7 +832,7 @@ function stopGame(){if(GM){GM.run=false;GM=null}const g=$('#game');if(g)g.hidden
 function gKey(e){if(!GM||GM.kind!=='catch'||!GM.run)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();GM.tx=Math.max(30,Math.min(GM.W-30,GM.tx+(e.key==='ArrowLeft'?-1:1)*GM.W*.12))}}
 let birdImg=null;
 function getBird(){if(!birdImg){birdImg=new Image();birdImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">${$('#witch').innerHTML}</svg>`)}return birdImg}
-function startCatch(){const box=$('#gBox');box.innerHTML='<canvas id="gc" role="img" aria-label="接星星：左右拖曳小魔女"></canvas><p class="psm" style="justify-content:center">左右拖曳（或按方向鍵）接住星星 +1、糖果 +3，碰到雷雲會少一顆心。</p>';
+function startCatch(){const box=$('#gBox');box.innerHTML='<canvas id="gc" role="img" aria-label="接星星：左右拖曳'+esc(petName())+'"></canvas><p class="psm" style="justify-content:center">左右拖曳（或按方向鍵）接住星星 +1、糖果 +3，碰到雷雲會少一顆心。</p>';
  const cv=$('#gc'),W=Math.min(box.clientWidth||320,460),H=Math.round(Math.min(W*1.3,Math.max(300,window.innerHeight*.62))),dpr=Math.min(3,window.devicePixelRatio||1);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';const c=cv.getContext('2d');c.scale(dpr,dpr);
  const g=GM={kind:'catch',run:true,W,H,x:W/2,tx:W/2,items:[],score:0,life:3,el:0,spawn:.4,hurt:0,last:performance.now(),bg:Array.from({length:26},()=>[Math.random()*W,Math.random()*H,Math.random()*1.6+.4])};
@@ -871,7 +877,7 @@ function endGame(kind,score){const g=GM;if(!g||g.over)return;g.over=true;g.run=f
 $('#gameX').onclick=()=>{stopGame();$('#homeX').focus()};
 $('#game').addEventListener('click',e=>{const t=e.target;const cd=t.closest('[data-card]');if(cd){flipCard(+cd.dataset.card);return}
  const gm=t.closest('[data-game]');if(gm){startGame(gm.dataset.game);return}if(t.id==='gameHome'){stopGame();paintHome();$('#homeX').focus()}});
-S.pet=cleanPet(S.pet);
+S.pet=cleanPet(S.pet);nameSync();
 /* ---------- 安裝成 App ---------- */
 let instEvt=null,fbUser='';const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;paint()});

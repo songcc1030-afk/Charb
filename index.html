@@ -57,7 +57,7 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans T
 .skyfx{position:absolute;inset:0;pointer-events:none}.skyfx svg{width:100%;height:100%;display:block}
 .frame[data-tod=dawn]{background:linear-gradient(170deg,#ffdcc0,#cdb8ea 75%)}.frame[data-tod=day]{background:linear-gradient(170deg,#fbf3cf,#bfe3ef 75%)}.frame[data-tod=dusk]{background:linear-gradient(170deg,#ffbf86,#7c5cae 75%)}.frame[data-tod=night]{background:linear-gradient(170deg,#0a0f2e,#2a2160 75%)}
 .skyfx .stars,.skyfx .moon,.skyfx .sun{opacity:0;transition:opacity 2s}[data-tod=night] .skyfx .stars,[data-tod=night] .skyfx .moon{opacity:1}[data-tod=dawn] .skyfx .stars,[data-tod=dusk] .skyfx .stars{opacity:.3}[data-tod=day] .skyfx .sun{opacity:1}[data-tod=dawn] .skyfx .sun,[data-tod=dusk] .skyfx .sun{opacity:.75}.frame[data-sky=dim] .skyfx .sun{opacity:.15}
-.skyfx .tw{animation:tw 3s ease-in-out infinite}.shoot{stroke-dasharray:66;stroke-dashoffset:66;animation:shoot 9s ease-out infinite}@keyframes shoot{0%,86%{stroke-dashoffset:66;opacity:1}93%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-66;opacity:0}}
+.skyfx .tw{animation:tw 3s ease-in-out infinite}.wsk{animation:wtw 3.6s ease-in-out infinite;filter:drop-shadow(0 0 3px #fff8)}@keyframes wtw{50%{opacity:.65}}.shoot{stroke-dasharray:66;stroke-dashoffset:66;animation:shoot 9s ease-out infinite}@keyframes shoot{0%,86%{stroke-dashoffset:66;opacity:1}93%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-66;opacity:0}}
 .frame:not([data-tod=day]) .land,.frame:not([data-tod=day]) .bd{filter:url(#tod)}
 .lt{opacity:0;transition:opacity 2s}[data-tod=dawn] .lt,[data-tod=dusk] .lt{opacity:.65}[data-tod=night] .lt{opacity:1}.lt,.aura,.ffl{pointer-events:none}
 .aura{opacity:.85;transition:opacity 2s}.haze{animation:pulse 5s ease-in-out infinite}[data-tod=night] .aura{opacity:1}
@@ -67,7 +67,7 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans T
 .smoke{animation:smoke 3.9s ease-out infinite}@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.8}100%{transform:translate(8px,-26px) scale(1.6);opacity:0}}.smoke{transform-box:fill-box;transform-origin:center}
 .bub{animation:bub 1.8s ease-in infinite}@keyframes bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-10px);opacity:0}}
 .ffl{opacity:0;transition:opacity 2s}[data-tod=night] .ffl{opacity:1}[data-tod=dusk] .ffl{opacity:.5}.ffl circle{animation:ffl 7s ease-in-out infinite;filter:drop-shadow(0 0 3px #fff28a)}@keyframes ffl{0%,100%{transform:translate(0,0);opacity:.2}30%{transform:translate(10px,-8px);opacity:1}60%{transform:translate(-6px,-16px);opacity:.6}}
-@media(prefers-reduced-motion:reduce){.flow,.flow2,.sp,.pulse,.smoke,.bub,.ffl circle,.shoot,.skyfx .tw{animation:none}.sp{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.flow,.flow2,.sp,.pulse,.smoke,.bub,.ffl circle,.shoot,.skyfx .tw,.wsk{animation:none}.sp{opacity:.7}}
 .spark{animation:tw 2.4s ease-in-out infinite}
 @keyframes tw{50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){#bird{transition:none}#bird .bob,.spark{animation:none}}
@@ -265,7 +265,9 @@ const stamp=()=>{const d=new Date();return `${ymd(d)} ${pad(d.getHours())}:${pad
 const num=v=>Number.isFinite(+v)?+v:0;
 const who=i=>S.members[num(i)]??'';
 function postDot(){try{const g=document.querySelector('.bld[data-k=post]');if(g)g.classList.toggle('new',unreadPost()>0)}catch(e){}}
-function hud(){postDot();$('#hDia').textContent=S.diary.length;$('#hFund').textContent=S.memories.length;$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
+function wishSky(){try{const g=$('#wishSky');if(!g)return;const sig=S.sky.map(q=>q.id).join();if(g.dataset.sig===sig)return;g.dataset.sig=sig;
+ g.innerHTML=S.sky.map((q,i)=>`<g class="wsk" style="animation-delay:${(-i*.7).toFixed(1)}s"><circle cx="${(q.x*1.2+8).toFixed(0)}" cy="${(q.y*1.05+14).toFixed(0)}" r="7" fill="${MCOL[q.who%4]}" opacity=".35"/><path d="${starPath(q.x*1.2+8,q.y*1.05+14,4.5)}" fill="${MCOL[q.who%4]}"/></g>`).join('')}catch(e){}}
+function hud(){postDot();wishSky();$('#hDia').textContent=S.diary.length;$('#hFund').textContent=S.memories.length;$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3600)}
 function sync(t,c){$('#hSyncT').textContent=t;$('#hSyncD').style.background=c}
 function fail(e){const c=e&&e.code;toast(c==='permission-denied'?'這個帳號不在成員名單裡，請島主把你的 Gmail 加進規則':c==='invalid_argument'?'沒有寫入權限：請島主在分享選單把你設為「編輯者」':c==='quota_exceeded'||c==='resource-exhausted'?'資料庫已滿，請刪掉一些舊資料':'暫時連不上，請再試一次')}
@@ -475,7 +477,7 @@ const todOf=d=>{const h=d.getHours()+d.getMinutes()/60;return h>=5&&h<6.5?'dawn'
 (()=>{let st='';for(let i=0;i<70;i++){const x=(i*97)%400,y=(i*53)%360+(i%7)*8,r=(i%5?.9:1.7);st+=`<circle class="${i%3?'':'tw'}" cx="${x}" cy="${y}" r="${r}" fill="#fff" style="animation-delay:${(-i*.37).toFixed(2)}s"/>`}
  const sky=document.createElement('div');sky.className='skyfx';sky.setAttribute('aria-hidden','true');
  sky.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><radialGradient id="moonG"><stop offset="0" stop-color="#fffbe8" stop-opacity=".7"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient></defs>
-<g class="stars">${st}<path class="shoot" d="M300 70l-60 26" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<g class="stars">${st}<g id="wishSky"></g><path class="shoot" d="M300 70l-60 26" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
 <g class="sun"><circle cx="58" cy="150" r="70" fill="url(#sunG)"/><circle cx="58" cy="150" r="20" fill="#fff3b8"/></g>
 <g class="moon"><circle cx="340" cy="150" r="46" fill="url(#moonG)"/><g transform="translate(340 150)"><circle r="18" fill="#2c3164" opacity=".6"/><path id="moonLit" fill="#fff6d8"/></g></g></svg>`;
  $('#frame').insertBefore(sky,$('#frame .map'))})();
@@ -612,7 +614,7 @@ Object.assign(V,{
    sent:()=>{const L=letters().filter(c=>num(c.who)===meIdx).sort((a,b)=>num(b.ts)-num(a.ts));if(!L.length)return '';
     return `<h3>寄出的信（${L.length}）</h3><ul class="list">${L.map(c=>{const n=dleft(c.date);return `<li class="letter">${stampSVG(num(c.stamp)%4)}<div class="meta"><b>給 ${esc(who(c.to))}</b><span>${n>0?`在路上・${esc(c.date)} 送達`:'已送達・'+esc(c.date)}</span>${del('capsules',c)}</div></li>`}).join('')}</ul>`}}}
 });
-paintTod();
+paintTod();wishSky();
 let cur=null;
 function paint(){if(!cur)return;const v=V[cur];
  document.querySelectorAll('#shB [data-live]').forEach(el=>el.innerHTML=v.live[el.dataset.live]());

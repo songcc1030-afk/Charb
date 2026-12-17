@@ -48,6 +48,12 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans T
 #bird{transition:transform .7s cubic-bezier(.5,0,.3,1)}
 #bird .bob{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
+.pdot{display:none}.bld.new .pdot{display:inline;animation:pulse 1.6s ease-in-out infinite}
+.skyc .chart{width:100%;display:block;border-radius:18px}.wst{cursor:pointer;outline:none}.wst:focus-visible path:last-child{stroke:#fff;stroke-width:1.5}.wst.on path:last-child{stroke:#fff;stroke-width:1}.mtr{stroke-dasharray:54;stroke-dashoffset:54;animation:shoot 4s ease-out infinite}
+.skyinfo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.skyinfo div{background:light-dark(#f4efff,#2d2550);border-radius:14px;padding:8px 6px;text-align:center;display:flex;flex-direction:column}.skyinfo b{font-size:15px}.skyinfo span{font-size:12px;color:var(--soft)}
+.cdesc{font-size:14px;color:var(--soft);margin:4px 2px 10px}.wishbox{border:2px solid;border-radius:14px;padding:10px 14px;margin:4px 0 10px}.wishbox p{margin:4px 0;font-size:17px}.wishbox small{color:var(--soft)}
+.stamps{display:flex;gap:10px;margin:4px 0 6px}.stp{cursor:pointer;position:relative}.stp input{position:absolute;opacity:0}.stp .stamp{width:44px;height:52px;display:block;border-radius:4px;transition:transform .15s}.stp input:checked+.stamp{transform:rotate(-6deg) scale(1.08);outline:3px solid var(--acc);outline-offset:2px}.stp input:focus-visible+.stamp{outline:3px solid var(--acc)}
+.list li.letter{position:relative;padding-right:60px;background:light-dark(#fffaf0,#221d3a)}.letter .stamp{position:absolute;right:10px;top:10px;width:36px;height:42px;transform:rotate(4deg)}.letter.fresh{border-color:#e2534d}.letter .go{margin-top:8px}.seal{color:var(--soft);font-size:14px}
 .skyfx{position:absolute;inset:0;pointer-events:none}.skyfx svg{width:100%;height:100%;display:block}
 .frame[data-tod=dawn]{background:linear-gradient(170deg,#ffdcc0,#cdb8ea 75%)}.frame[data-tod=day]{background:linear-gradient(170deg,#fbf3cf,#bfe3ef 75%)}.frame[data-tod=dusk]{background:linear-gradient(170deg,#ffbf86,#7c5cae 75%)}.frame[data-tod=night]{background:linear-gradient(170deg,#0a0f2e,#2a2160 75%)}
 .skyfx .stars,.skyfx .moon,.skyfx .sun{opacity:0;transition:opacity 2s}[data-tod=night] .skyfx .stars,[data-tod=night] .skyfx .moon{opacity:1}[data-tod=dawn] .skyfx .stars,[data-tod=dusk] .skyfx .stars{opacity:.3}[data-tod=day] .skyfx .sun{opacity:1}[data-tod=dawn] .skyfx .sun,[data-tod=dusk] .skyfx .sun{opacity:.75}.frame[data-sky=dim] .skyfx .sun{opacity:.15}
@@ -245,11 +251,11 @@ input[type=file]{padding:8px;font-size:14px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='fantrance-v1';
-const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],memories:[],dates:[],pet:null,meet:''});
+const fresh=()=>({members:['成員 A','成員 B','成員 C','成員 D'],diary:[],capsules:[],memories:[],dates:[],pet:null,meet:'',sky:[]});
 const LISTS=['diary','capsules','memories','dates'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let S=fresh(),mode='local',db=null,cfgReady=false,cfgQ=Promise.resolve();
-try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S={...fresh(),...o};LISTS.forEach(k=>S[k]=(S[k]||[]).map(x=>({id:uid(),ts:0,...x})))}catch(e){S=fresh()}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S={...fresh(),...o};LISTS.forEach(k=>S[k]=(S[k]||[]).map(x=>({id:uid(),ts:0,...x})));if(!Array.isArray(S.sky))S.sky=[]}catch(e){S=fresh()}
 const saveLocal=()=>{if(mode==='local')try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -258,11 +264,13 @@ const today=()=>local(ymd(new Date()));
 const stamp=()=>{const d=new Date();return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const num=v=>Number.isFinite(+v)?+v:0;
 const who=i=>S.members[num(i)]??'';
-function hud(){$('#hDia').textContent=S.diary.length;$('#hFund').textContent=S.memories.length;$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
+function postDot(){try{const g=document.querySelector('.bld[data-k=post]');if(g)g.classList.toggle('new',unreadPost()>0)}catch(e){}}
+function hud(){postDot();$('#hDia').textContent=S.diary.length;$('#hFund').textContent=S.memories.length;$('#hMem').textContent=`${S.members.filter(Boolean).length}/4`}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3600)}
 function sync(t,c){$('#hSyncT').textContent=t;$('#hSyncD').style.background=c}
 function fail(e){const c=e&&e.code;toast(c==='permission-denied'?'這個帳號不在成員名單裡，請島主把你的 Gmail 加進規則':c==='invalid_argument'?'沒有寫入權限：請島主在分享選單把你設為「編輯者」':c==='quota_exceeded'||c==='resource-exhausted'?'資料庫已滿，請刪掉一些舊資料':'暫時連不上，請再試一次')}
 let be=null;const capText={};
+const isLetter=c=>!!c&&c.to!==undefined&&c.to!==null&&c.to!=='';const letters=()=>S.capsules.filter(isLetter),caps=()=>S.capsules.filter(c=>!isLetter(c));
 async function addItem(k,o){o.ts=Date.now();
  if(be){try{await be.add(k,o);return true}catch(e){fail(e);return false}}
  S[k].unshift({id:uid(),...o});saveLocal();changed();return true}
@@ -339,6 +347,36 @@ ${VEIN.map((d,i)=>`<path class="flow2" style="animation-delay:${-i*.4}s" d="${d}
 <polygon points="0,-207 5,-198 0,-189 -5,-198" fill="#d9fffd"/>${spores}`;
 
 const B={
+ obs:{x:200,y:214,bird:[148,222],name:'星空觀測台',sg:[-22,-92],svg:`<ellipse cx="2" cy="12" rx="48" ry="11" fill="#c99a52" opacity=".4"/>
+${slab(0,40,5,['#d8d1e6','#a79fbd','#bdb5cf','#948bab'])}
+<path d="M-28 -36V-2A28 8 0 0 0 28 -2V-36Z" fill="#ece7f5"/><path d="M8 -36V5.7A28 8 0 0 0 28 -2V-36Z" fill="#d4cde6"/><path d="M-28 -14A28 8 0 0 0 28 -14M-28 -25A28 8 0 0 0 28 -25" stroke="#d0c8e2" fill="none"/>
+${[[-20,-9],[-6,-20],[12,-9],[20,-20],[-14,-31],[2,-31]].map(([x,y])=>`<rect x="${x}" y="${y}" width="8" height="1" fill="#d0c8e2"/>`).join('')}
+<path d="M-7 6V-9a7 7 0 0 1 14 0V6z" fill="#4a3f78"/><path d="M-4 -9a4 4 0 0 1 8 0z" fill="#9fc8ff"/><circle cx="4" cy="0" r="1" fill="#f2b632"/><polygon points="-10,6 10,6 13,12 -13,12" fill="#bdb5cf"/><line x1="-11.5" y1="9" x2="11.5" y2="9" stroke="#a79fbd"/>
+<circle cx="-18" cy="-19" r="3.6" fill="#2a2f5c" stroke="#a79fbd" stroke-width="1.4"/><circle cx="18" cy="-19" r="3.6" fill="#2a2f5c" stroke="#a79fbd" stroke-width="1.4"/>
+<ellipse cx="0" cy="-35" rx="35" ry="9" fill="#8d86a3"/><ellipse cx="0" cy="-37" rx="35" ry="9" fill="#c2bad6"/>
+<path d="M-26 -40A26 26 0 0 1 26 -40A26 7 0 0 1 -26 -40Z" fill="#f4f6fb"/><path d="M0 -66A26 26 0 0 1 26 -40A26 7 0 0 1 12 -34Q14 -54 0 -66Z" fill="#d7dcea"/><path d="M0 -66Q-15 -56 -17 -35M0 -66Q-6 -54 -6 -33" stroke="#c9cfe0" fill="none"/>
+<polygon points="-11,-62 -1,-66 4,-34 -8,-34" fill="#1f2348"/>
+<g transform="translate(-3 -50) rotate(-52)"><rect x="0" y="-4.5" width="34" height="9" rx="2" fill="#4a8fe0"/><rect x="0" y="0" width="34" height="4.5" fill="#2e6cc0"/><rect x="29" y="-5.5" width="8" height="11" rx="1.5" fill="#2e4c86"/><rect x="7" y="-9" width="13" height="3.5" rx="1" fill="#9fc8ff"/><rect x="-3" y="-3" width="5" height="6" fill="#2e4c86"/></g>
+${[-32,-24,-16,-8,0,8,16,24,32].map(x=>{const y=(-37+9*Math.sqrt(1-(x/35)**2)).toFixed(1);return `<line x1="${x}" x2="${x}" y1="${y}" y2="${(y-6).toFixed(1)}" stroke="#6d6585" stroke-width="1.3"/>`}).join('')}<path d="M-34 -42A34 9 0 0 0 34 -42" stroke="#6d6585" stroke-width="1.6" fill="none"/>
+<path d="M30 -42V-66" stroke="#6d6585" stroke-width="1.3"/><polygon points="30,-66 42,-62 30,-58" fill="#f2b632"/><path d="M33.5 -63.5l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.2.6.3-1.3-1-.9 1.3-.2z" fill="#fff"/>
+<g fill="#f2b632"><path d="M-22 -50l.8 1.8 1.9.3-1.4 1.3.4 1.9-1.7-.9-1.7.9.4-1.9-1.4-1.3 1.9-.3z"/><path d="M14 -56l.6 1.3 1.4.2-1 1 .3 1.4-1.3-.7-1.3.7.3-1.4-1-1 1.4-.2z"/></g>`,
+  lt:`${halo(-18,-19,6,'#b8a4ff')}${halo(18,-19,6,'#b8a4ff')}<path d="M-4 -9a4 4 0 0 1 8 0z" fill="#ffe9a8"/><polygon points="-11,-62 -1,-66 4,-34 -8,-34" fill="#b8a4ff" opacity=".7" filter="url(#bl3)"/>${halo(20,-80,7,'#b8f0ff')}<path d="M21 -82L62 -132" stroke="#d9f4ff" stroke-width="5" opacity=".25" filter="url(#bl3)"/><path d="M21 -82L62 -132" stroke="#fff" stroke-width="1" opacity=".5"/>`},
+ post:{x:366,y:322,bird:[334,352],name:'郵局燈塔',sg:[-12,-128],dot:1,svg:`<ellipse cx="-12" cy="12" rx="46" ry="9" fill="#c99a52" opacity=".4"/>
+<polygon points="-24,10 -12,-2 8,-4 24,4 18,13 -18,14" fill="#9aa7b4"/><polygon points="-12,-2 8,-4 2,4 -16,6" fill="#c3ced8"/><polygon points="18,4 28,0 32,8 22,12" fill="#8796a5"/>
+<rect x="-44" y="-20" width="32" height="26" fill="#5b8fd6"/><polygon points="-12,-20 -4,-24 -4,2 -12,6" fill="#3f6fb4"/><rect x="-44" y="-20" width="32" height="3" fill="#4a7cc4"/>
+<polygon points="-48,-19 -8,-19 -14,-34 -42,-34" fill="#e2534d"/>${[-23,-28].map((y,i)=>`<line x1="${-46+i*1.5}" y1="${y}" x2="${-10-i*1.5}" y2="${y}" stroke="#c23f3a"/>`).join('')}
+<rect x="-40" y="-16" width="24" height="6" rx="1" fill="#fff"/><text x="-28" y="-11.5" font-size="4.6" font-weight="800" text-anchor="middle" fill="#3f6fb4">POST</text>
+<rect x="-36" y="-8" width="10" height="14" rx="1" fill="#2f4f8a"/><rect x="-34" y="-6" width="6" height="5" fill="#9fc8ff"/><circle cx="-27.5" cy="0" r=".9" fill="#f2b632"/>
+<rect x="-23" y="-7" width="8" height="6" fill="#fff"/><path d="M-23 -7l4 3.4 4-3.4" stroke="#5b8fd6" fill="none" stroke-width=".9"/>
+<path d="M-52 8V-2" stroke="#6d6585" stroke-width="2"/><rect x="-57" y="-12" width="10" height="11" rx="4" fill="#e2534d"/><rect x="-55" y="-8" width="6" height="1.6" rx=".8" fill="#7a2a27"/><rect x="-57" y="-12" width="10" height="3" rx="1.5" fill="#c23f3a"/>
+<polygon points="-13,4 0,6 0,-82 -8,-81" fill="#fbfbfd"/><polygon points="0,6 13,4 8,-81 0,-82" fill="#dcdfe8"/>
+${[[-6,-20],[-38,-52],[-68,-80]].map(([a,b])=>{const w=y=>(13-5*((4-y)/85)).toFixed(1);return `<polygon points="${-w(a)},${a} 0,${a+1} 0,${b+1} ${-w(b)},${b}" fill="#e2534d"/><polygon points="0,${a+1} ${w(a)},${a} ${w(b)},${b} 0,${b+1}" fill="#b93a36"/>`}).join('')}
+<path d="M-5 5V-5a5 5 0 0 1 10 0V5z" fill="#2f4f8a"/><rect x="-2.5" y="-34" width="5" height="7" rx="1" fill="#2f4f8a"/><rect x="-2.5" y="-64" width="5" height="6" rx="1" fill="#2f4f8a"/>
+${slab(-82,15,3,['#4a4f7a','#2e3258','#3a3f68','#262a4c'])}${[-13,-9,-4,0,4,9,13].map(x=>`<line x1="${x}" x2="${x}" y1="${(-82+3.75*Math.sqrt(1-(x/15)**2)).toFixed(1)}" y2="${(-88+3.75*Math.sqrt(1-(x/15)**2)).toFixed(1)}" stroke="#2e3258" stroke-width="1.2"/>`).join('')}<path d="M-15 -88A15 4 0 0 0 15 -88" stroke="#2e3258" stroke-width="1.4" fill="none"/>
+<rect x="-8" y="-101" width="16" height="16" fill="#fff6c0"/><rect x="0" y="-101" width="8" height="16" fill="#efe2a0"/><path d="M-3 -101v16M3 -101v16M-8 -93h16" stroke="#2e3258" stroke-width="1.1"/><circle cx="0" cy="-93" r="2.6" fill="#ffd27a"/>
+<path d="M-11 -101Q0 -116 11 -101Z" fill="#e2534d"/><path d="M0 -114Q8 -110 11 -101H4Z" fill="#b93a36"/><circle cx="0" cy="-115" r="2" fill="#2e3258"/><path d="M0 -117v-6" stroke="#2e3258" stroke-width="1.2"/>
+${[[18,-40],[26,-46],[22,-52]].map(([x,y],i)=>`<path d="M${x-3} ${y}q1.5 -2 3 0q1.5 -2 3 0" stroke="#6d6585" stroke-width="1" fill="none"/>`).join('')}`,
+  lt:`${halo(0,-93,16,'#fff2a8')}<g transform="translate(0 -93)"><g>${matchMedia('(prefers-reduced-motion:reduce)').matches?'':'<animateTransform attributeName="transform" type="scale" values="1 1;-1 1;1 1" dur="9s" repeatCount="indefinite"/>'}<polygon points="0,-3 -160,-30 -160,24 0,3" fill="url(#beamG)"/></g></g>${win(-2.5,-34,5,7,1)}${win(-2.5,-64,5,6,1)}${win(-34,-6,6,5,1)}<path d="M-5 5V-5a5 5 0 0 1 10 0V5z" fill="#ffe9a8" opacity=".8"/>`},
  tower:{x:110,y:290,bird:[150,318],name:'時光塔',sg:[0,-226],svg:`<ellipse cx="0" cy="10" rx="52" ry="14" fill="#c99a52" opacity=".4"/>
 ${slab(0,46,7,['#2e4c86','#1c2f5a','#24407a','#162646'])}
 ${[-38,38].map(x=>`<rect x="${x-1}" y="-14" width="2" height="12" fill="#162646"/><circle cx="${x}" cy="-16" r="3" fill="#bfe0ff"/>`).join('')}
@@ -419,15 +457,15 @@ ${[-70,76].map(x=>`<path d="M${x} 34V6" stroke="#4a4f7a" stroke-width="2"/><rect
   lt:`${win(-30,-22,10,10)}${win(20,-22,10,10)}${halo(18,-62,7)}${halo(39,-18,6)}${halo(2,-9,6)}<ellipse cx="-46" cy="2" rx="14" ry="7" fill="#56d364" opacity=".6" filter="url(#bl3)"/>${halo(-40,-13,6,'#f2b632')}`}
 };
 
-const order=['tower','tree','cottage','bank','home'];
+const order=['tree','tower','obs','post','cottage','bank','home'];
 const isl=$('#island');
 const FF=[[90,200],[250,180],[330,260],[60,380],[150,400],[230,300],[350,420],[120,520],[280,560],[200,250]];
-isl.innerHTML=`<defs><filter id="tod" color-interpolation-filters="sRGB"><feColorMatrix id="todM" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter><filter id="bl3" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl6" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="5"/></filter><filter id="bl12" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>
+isl.innerHTML=`<defs><filter id="tod" color-interpolation-filters="sRGB"><feColorMatrix id="todM" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter><filter id="bl3" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl6" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="beamG" x1="1" x2="0"><stop offset="0" stop-color="#fff6c0" stop-opacity=".7"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></linearGradient><filter id="bl12" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>
 <ellipse cx="210" cy="580" rx="170" ry="14" fill="#2b2540" opacity=".08"/><g class="land">${cliff}${top}
-${tree(160,150,.9,1)}${tree(220,160,.8,2)}${tree(352,180,1,0)}${tree(382,232,.8,3)}${tree(60,240,.9,2)}${tree(30,330,.7,1)}
-${[[168,240],[345,295],[82,520],[262,520]].map(p=>rock(...p)).join('')}</g>
-${order.map(k=>{const b=B[k];return `<g class="bld" data-k="${k}" tabindex="0" role="button" aria-label="${b.name}"><g transform="translate(${b.x} ${b.y})"><g class="bd">${b.svg}</g><g class="lt">${b.lt||''}</g>${b.fx?`<g class="aura">${b.fx}</g>`:''}${sign(b.sg[0],b.sg[1],b.name)}</g></g>`}).join('')}
-<g class="land">${tree(374,352,.8,1)}${tree(66,420,1,0)}${tree(64,560,.9,1)}</g>
+${tree(160,150,.9,1)}${tree(352,180,1,0)}${tree(60,240,.9,2)}${tree(30,330,.7,1)}
+${[[140,236],[300,296],[82,520],[262,520]].map(p=>rock(...p)).join('')}</g>
+${order.map(k=>{const b=B[k];return `<g class="bld" data-k="${k}" tabindex="0" role="button" aria-label="${b.name}"><g transform="translate(${b.x} ${b.y})"><g class="bd">${b.svg}</g><g class="lt">${b.lt||''}</g>${b.fx?`<g class="aura">${b.fx}</g>`:''}${sign(b.sg[0],b.sg[1],b.name)}${b.dot?`<circle class="pdot" cx="${b.sg[0]+b.name.length*8+6}" cy="${b.sg[1]-12}" r="6.5" fill="#e2534d" stroke="#fff" stroke-width="2"/>`:''}</g></g>`}).join('')}
+<g class="land">${tree(66,420,1,0)}${tree(64,560,.9,1)}</g>
 <g class="ffl" pointer-events="none">${FF.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff6a8" style="animation-delay:${(-i*.9).toFixed(1)}s"/>`).join('')}</g>
 <g id="bird" style="transform:translate(205px,300px)"><g class="bob"><ellipse cx="0" cy="22" rx="16" ry="4" fill="#2b2540" opacity=".2"/><use href="#witch" x="-24" y="-36" width="48" height="56"/></g></g>`;
 
@@ -439,11 +477,11 @@ const todOf=d=>{const h=d.getHours()+d.getMinutes()/60;return h>=5&&h<6.5?'dawn'
  sky.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><radialGradient id="moonG"><stop offset="0" stop-color="#fffbe8" stop-opacity=".7"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient></defs>
 <g class="stars">${st}<path class="shoot" d="M300 70l-60 26" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
 <g class="sun"><circle cx="58" cy="150" r="70" fill="url(#sunG)"/><circle cx="58" cy="150" r="20" fill="#fff3b8"/></g>
-<g class="moon"><circle cx="340" cy="150" r="46" fill="url(#moonG)"/><mask id="moonM"><rect x="300" y="110" width="80" height="80" fill="#fff"/><circle cx="349" cy="143" r="16" fill="#000"/></mask><g mask="url(#moonM)"><circle cx="340" cy="150" r="18" fill="#fff6d8"/><circle cx="333" cy="157" r="2.4" fill="#ece2bd"/><circle cx="329" cy="147" r="1.6" fill="#ece2bd"/></g></g></svg>`;
+<g class="moon"><circle cx="340" cy="150" r="46" fill="url(#moonG)"/><g transform="translate(340 150)"><circle r="18" fill="#2c3164" opacity=".6"/><path id="moonLit" fill="#fff6d8"/></g></g></svg>`;
  $('#frame').insertBefore(sky,$('#frame .map'))})();
 function paintTod(){const t=todOf(new Date()),fr=$('#frame');let k='';try{k=wxKind(WX)}catch(e){}
  fr.dataset.tod=t;fr.dataset.sky=['rain','storm','snow','fog','cloud'].includes(k)?'dim':'';
- if(TODM[t])$('#todM').setAttribute('values',TODM[t])}
+ if(TODM[t])$('#todM').setAttribute('values',TODM[t]);postDot();try{$('#moonLit').setAttribute('d',moonPath(moonPhase(),18))}catch(e){}}
 paintTod();setInterval(paintTod,6e4);
 
 /* ---------- 面板 ---------- */
@@ -467,7 +505,7 @@ const V={
   <form id="fC"><div class="row"><div><label for="cWho">寫的人</label><select id="cWho" class="who">${opts(0)}</select></div><div><label for="cDate">開封日</label><input type="date" id="cDate" value="${esc(S.meet&&local(S.meet)>today()?S.meet:ymd(nx))}" required></div></div>
   <label for="cTxt">給未來的話</label><textarea id="cTxt" required placeholder="明年的你們，現在過得好嗎？"></textarea><button class="go">封進時光膠囊</button></form>
   <div data-live="list"></div>`},
-  live:{list:()=>`<h3>膠囊（${S.capsules.length}）</h3>${S.capsules.length?`<ul class="list">${S.capsules.map(c=>{const open=local(c.date)<=today();return `<li><div class="meta"><b>${esc(who(c.who))}</b><span>${open?'已開封':'封存至 '+esc(c.date)}</span>${del('capsules',c)}</div><p>${open?esc(capOf(c)??''):'還沒到開封日，再等等。'}</p></li>`}).join('')}</ul>`:'<p class="empty">還沒有膠囊。</p>'}`}},
+  live:{list:()=>`<h3>膠囊（${caps().length}）</h3>${caps().length?`<ul class="list">${caps().map(c=>{const open=local(c.date)<=today();return `<li><div class="meta"><b>${esc(who(c.who))}</b><span>${open?'已開封':'封存至 '+esc(c.date)}</span>${del('capsules',c)}</div><p>${open?esc(capOf(c)??''):'還沒到開封日，再等等。'}</p></li>`}).join('')}</ul>`:'<p class="empty">還沒有膠囊。</p>'}`}},
  cottage:{t:'聚會小屋',s:'一年一次的聚會，從這裡開始規劃',body:()=>`
   <div data-live="count"></div>
   <h3>投票選聚會日期</h3>
@@ -504,6 +542,77 @@ const V={
   live:{where:()=>mode==='firebase'?`存在你們自己的 <b>Firebase</b> 資料庫，只有名單上的四個 Google 帳號能讀寫。時光膠囊的內容在開封日前，連成員也讀不到。<br>目前登入：${esc(fbUser)}<br><button class="go alt" id="logout">登出</button>`:mode==='shared'?'日記、膠囊、帳本都存在這個頁面的<b>共享資料庫</b>，被島主邀請的成員打開就看得到彼此寫的東西。要能寫入，島主需要在分享選單把對方設為「編輯者」。':'現在是<b>本機模式</b>：資料只存在這台裝置的瀏覽器裡。',
    inst:()=>standalone?'<div class="tip">已經是 App 模式了。</div>':instEvt?'<button class="go" id="install">安裝 CharB本島</button>':/iphone|ipad/i.test(navigator.userAgent)?'<div class="tip">iPhone：用 <b>Safari</b> 打開這個網址，按下方的「分享」，再選「<b>加入主畫面</b>」。</div>':'<div class="tip">Android：用 <b>Chrome</b> 打開，按右上角「⋮」選「<b>安裝應用程式</b>」或「加到主畫面」。</div>'}}
 };
+/* ---------- 星空觀測台・郵局燈塔 ---------- */
+const MSH=[['象限儀座流星雨',1,4],['天琴座流星雨',4,22],['寶瓶座η流星雨',5,6],['英仙座流星雨',8,12],['獵戶座流星雨',10,21],['獅子座流星雨',11,17],['雙子座流星雨',12,14]];
+function nextShower(){const t=today();for(let y=t.getFullYear();y<=t.getFullYear()+1;y++)for(const [n,m,d] of MSH){const dt=new Date(y,m-1,d);if(dt>=t)return {n,dt,days:Math.round((dt-t)/864e5)}}return {n:'',days:0}}
+const GEM=[[[30,14,'北河二'],[54,18,'北河三'],[28,40],[22,62],[16,86],[56,42],[60,64],[66,88]],[[0,1],[0,2],[2,3],[3,4],[1,5],[5,6],[6,7],[2,5]]];
+const CONS=[
+ ['獵戶座','冬天最好認的星座。腰帶上三顆星排成一直線，台灣老一輩叫它「三星」——福、祿、壽。',[[30,22,'參宿四'],[64,26],[42,50],[50,52],[58,54],[70,84,'參宿七'],[34,82],[47,10]],[[0,1],[0,2],[1,4],[2,3],[3,4],[2,6],[4,5],[0,7],[1,7]]],
+ ['大犬座','天狼星就在這隻大狗的鼻子上，是整片夜空最亮的恆星。',[[40,24,'天狼星'],[24,16],[44,40],[48,70],[56,58],[74,72],[66,88]],[[1,0],[0,2],[2,4],[4,3],[4,5],[3,6]]],
+ ['雙子座','北河二和北河三兩兄弟肩並肩，像從小一起長大的我們。',...GEM],
+ ['獅子座','春天的獅子。頭部的星星排成一個反寫的問號，尾巴是五帝座一。',[[30,72,'軒轅十四'],[30,54],[38,40],[50,32],[62,38],[56,58],[86,64,'五帝座一'],[70,74]],[[0,1],[1,2],[2,3],[3,4],[1,5],[5,6],[6,7],[7,0]]],
+ ['北斗七星','沿著斗口兩顆星往外延伸五倍，就找得到北極星——迷路的時候也能找到彼此。',[[8,40],[24,36],[38,44],[50,54],[54,76],[80,80],[86,58],[16,8,'北極星']],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]],
+ ['天蠍座','心臟是一顆紅色的心宿二，夏夜低低地掛在南方。',[[24,12],[30,24],[40,38,'心宿二'],[44,52],[46,66],[54,80],[66,88],[78,82],[80,70]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]]],
+ ['夏季大三角','織女星和牛郎星隔著銀河，一年只見一次——跟我們一樣。',[[30,22,'織女'],[58,84,'牛郎'],[82,28,'天津四']],[[0,1],[1,2],[2,0]],1],
+ ['天鵝座','又叫北十字，張開翅膀沿著銀河往南飛。',[[50,10,'天津四'],[50,40],[50,86,'輦道增七'],[16,30],[84,50]],[[0,1],[1,2],[3,1],[1,4]],1],
+ ['飛馬座大四邊形','秋天夜空的大方塊，四個角各一顆星——剛好是我們四個。',[[20,30],[70,22],[78,72],[24,80]],[[0,1],[1,2],[2,3],[3,0]]],
+ ['仙后座','排成一個 W，整晚繞著北極星轉。',[[8,40],[28,62],[46,44],[64,64],[88,38]],[[0,1],[1,2],[2,3],[3,4]]],
+ ['昴宿星團','俗稱七姊妹，肉眼看得到六、七顆小星星擠在一起，像一群好朋友。',[[40,40],[54,34],[48,50],[62,48],[34,58],[56,62],[68,38]],[]],
+ ['雙子座流星雨','十二月中最壯觀的流星雨，運氣好每小時能看到上百顆。記得許願！',...GEM,2]];
+const moonPhase=(d=new Date())=>{const p=((d.getTime()/864e5-10962.7597)/29.530588853)%1;return p<0?p+1:p};
+const moonName=p=>p<.03||p>.97?'新月':p<.22?'眉月':p<.28?'上弦月':p<.47?'盈凸月':p<.53?'滿月':p<.72?'虧凸月':p<.78?'下弦月':'殘月';
+const moonPath=(p,R)=>{const rx=(R*Math.abs(Math.cos(2*Math.PI*p))).toFixed(2);return p<.5?`M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx} ${R} 0 0 ${p<.25?0:1} 0 ${-R}Z`:`M0 ${-R}A${R} ${R} 0 0 0 0 ${R}A${rx} ${R} 0 0 ${p<.75?0:1} 0 ${-R}Z`};
+const MCOL=['#ffd27a','#7ff6ff','#ff9ec4','#c3b2ff'];
+const starPath=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}return d+'Z'};
+let starSel='';
+function skyChart(){const c=CONS[new Date().getMonth()],[nm,,pts,lines,fx]=c,P=pts.map(([x,y,l])=>[16+x*1.6,16+y*1.6,l]),p=moonPhase();
+ let bg='';for(let i=0;i<46;i++)bg+=`<circle cx="${(i*71)%320}" cy="${(i*37+i*i)%200}" r="${i%6?.6:1.1}" fill="#fff" opacity="${i%3?.5:.85}"/>`;
+ return `<svg viewBox="0 0 320 200" class="chart" role="img" aria-label="今晚的星空：${nm}、${moonName(p)}"><defs><radialGradient id="chBg" cx=".7" cy=".2" r="1"><stop offset="0" stop-color="#2b2a6b"/><stop offset="1" stop-color="#0b0f2c"/></radialGradient><filter id="chGl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+<rect width="320" height="200" fill="url(#chBg)"/>${fx===1?'<path d="M-20 200C80 120 140 140 200 60S300 -10 340 0" stroke="#c9c3ff" stroke-width="46" opacity=".12" fill="none" filter="url(#chGl)"/>':''}${bg}
+${fx===2?[0,1,2].map(i=>`<path class="mtr" style="animation-delay:${-i*1.3}s" d="M${210+i*30} ${20+i*18}l-46 26" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`).join(''):''}
+<g stroke="#9fc8ff" stroke-width="1" opacity=".75">${lines.map(([a,b])=>`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}"/>`).join('')}</g>
+${P.map(([x,y,l])=>`<circle cx="${x}" cy="${y}" r="${l?3.2:2.2}" fill="#fff"/><circle cx="${x}" cy="${y}" r="5" fill="#bfe0ff" opacity=".35" filter="url(#chGl)"/>${l?`<text x="${x+6}" y="${y-5}" font-size="9" fill="#cfe0ff">${l}</text>`:''}`).join('')}
+<text x="16" y="194" font-size="10" fill="#9fb0e0">${nm}</text>
+<g transform="translate(272 44)"><circle r="30" fill="#fff6d8" opacity=".12" filter="url(#chGl)"/><circle r="20" fill="#3a3f6e"/><path d="${moonPath(p,20)}" fill="#fff6d8"/></g>
+${S.sky.map(s=>`<g class="wst${starSel===s.id?' on':''}" data-star="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(who(s.who))}的許願星"><circle cx="${s.x}" cy="${s.y}" r="12" fill="transparent"/><path d="${starPath(s.x,s.y,9)}" fill="${MCOL[s.who%4]}" opacity=".45" filter="url(#chGl)"/><path d="${starPath(s.x,s.y,starSel===s.id?8:6)}" fill="${MCOL[s.who%4]}"/></g>`).join('')}</svg>`}
+const cleanSky=v=>(Array.isArray(v&&v.stars)?v.stars:Array.isArray(v)?v:[]).filter(s=>s&&typeof s.text==='string'&&okId(s.id)).map(s=>({id:s.id,who:num(s.who)%4,text:s.text.slice(0,60),ts:num(s.ts),x:Math.min(306,Math.max(14,num(s.x))),y:Math.min(186,Math.max(14,num(s.y)))}));
+function saveSky(arr){S.sky=arr;if(be&&be.sky)be.sky({stars:arr}).catch(fail);else saveLocal();changed()}
+const STAMP=[['#2a2343','<path d="M17 11l2.4 5 5.5.7-4 3.8 1 5.5-4.9-2.6-4.9 2.6 1-5.5-4-3.8 5.5-.7z" fill="#ffd27a"/>'],['#6fc4ef','<path d="M14 31l1.5-16h3L20 31z" fill="#fff"/><path d="M14.6 25h4.8M15.2 20h3.6" stroke="#e2534d" stroke-width="2.4"/><rect x="14.5" y="11" width="5" height="4" fill="#ffd27a"/><path d="M13 11.5q4-4 8 0" fill="#e2534d"/><path d="M7 33h20" stroke="#fff" stroke-width="2"/>'],['#ffd6e0','<path d="M17 29l-7.5-7.5a4.6 4.6 0 0 1 7.5-5.4 4.6 4.6 0 0 1 7.5 5.4z" fill="#e2534d"/>'],['#c9b8ff','<path d="M8 27h18l-5-3-2-12 4-3-7 2-3 13z" fill="#2a2343"/><path d="M11 24.5h12" stroke="#7c4fe0" stroke-width="2"/>']];
+const stampSVG=i=>`<svg class="stamp" viewBox="0 0 34 40" aria-hidden="true"><rect x="1" y="1" width="32" height="38" rx="2" fill="#fff" stroke="#c9bfa9" stroke-dasharray="2 2"/><rect x="4" y="4" width="26" height="32" rx="1" fill="${STAMP[i][0]}"/>${STAMP[i][1]}</svg>`;
+const readSet=()=>{try{const a=JSON.parse(localStorage.getItem('charb-post-'+meIdx)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const markRead=id=>{try{localStorage.setItem('charb-post-'+meIdx,JSON.stringify([...new Set([...readSet(),id])].slice(-300)))}catch(e){}};
+const unreadPost=()=>{const R=readSet();return letters().filter(c=>num(c.to)===meIdx&&local(c.date)<=today()&&!R.includes(c.id)).length};
+const dleft=d=>Math.round((local(d)-today())/864e5);
+Object.assign(ICO,{obs:['#1a1d46','#ffd27a'],post:['#e2534d','#fff']});
+Object.assign(V,{
+ obs:{t:'星空觀測台',s:'今晚的月亮、本月的星座，還有我們許下的願望',body:()=>`
+  <div data-live="sky"></div>
+  <form id="fS"><h3>點亮一顆星，許一個願</h3><div class="row"><div><label for="sWho">許願的人</label><select id="sWho" class="who">${opts(meIdx)}</select></div></div>
+  <label for="sTxt">願望（60 字以內）</label><input id="sTxt" maxlength="60" required placeholder="例：明年聚會大家都能到齊"><button class="go">點亮星星</button></form>
+  <div data-live="wishes"></div>`,
+  live:{sky:()=>{const p=moonPhase(),c=CONS[new Date().getMonth()],sh=nextShower(),sel=S.sky.find(s=>s.id===starSel),m=S.meet?dleft(S.meet):null;
+    return `<div class="skyc">${skyChart()}</div>
+    <div class="skyinfo"><div><b>${moonName(p)}</b><span>月亮亮了 ${Math.round((1-Math.cos(2*Math.PI*p))/2*100)}%</span></div><div><b>${c[0]}</b><span>本月星座</span></div><div><b>${sh.days===0?'今晚':sh.days+' 天後'}</b><span>${sh.n}</span></div></div>
+    ${sel?`<div class="wishbox" style="border-color:${MCOL[sel.who%4]}"><b>${esc(who(sel.who))}的願望</b><p>${esc(sel.text)}</p><small>${esc(ymd(new Date(sel.ts||0)))} 點亮</small></div>`:`<p class="cdesc">${c[1]}${S.sky.length?'<br><small>點星圖上的彩色星星，看看大家許了什麼願。</small>':''}</p>`}
+    ${m!==null&&m>0?`<div class="turn">再 <b>${m}</b> 個夜晚，我們就能一起看星星了（${esc(S.meet)}）</div>`:m===0?'<div class="turn">今晚就是聚會夜！一起抬頭看看吧。</div>':''}`},
+   wishes:()=>`<h3>許願星（${S.sky.length}）</h3>${S.sky.length?`<ul class="list">${S.sky.map(s=>`<li><div class="meta"><b style="color:${MCOL[s.who%4]};text-shadow:0 0 1px #0006">★</b><b>${esc(who(s.who))}</b><span>${esc(ymd(new Date(s.ts||0)))}</span><button class="del" data-sdel="${esc(s.id)}">刪除</button></div><p>${esc(s.text)}</p></li>`).join('')}</ul>`:'<p class="empty">夜空還沒有我們的星星。第一顆由你點亮吧。</p>'}`}},
+ post:{t:'郵局燈塔',s:'寫一封信給某個人，到了那天才拆得開',body:()=>{const d=new Date(today());d.setDate(d.getDate()+7);const def=S.meet&&dleft(S.meet)>0?S.meet:ymd(d);return `
+  <div class="row"><div><label for="meSel">我是</label><select id="meSel" class="who">${opts(meIdx)}</select></div></div>
+  <div data-live="inbox"></div>
+  <details${letters().some(c=>num(c.to)===meIdx)?'':' open'}><summary>寫一封信</summary>
+  <form id="fL"><div class="row"><div><label for="lTo">寄給</label><select id="lTo" class="who">${opts((meIdx+1)%4)}</select></div><div><label for="lDate">哪天可以拆</label><input type="date" id="lDate" value="${esc(def)}" min="${ymd(new Date())}" required></div></div>
+  <label>選一張郵票</label><div class="stamps" role="radiogroup" aria-label="郵票">${[0,1,2,3].map(i=>`<label class="stp"><input type="radio" name="lStamp" value="${i}"${i?'':' checked'}>${stampSVG(i)}</label>`).join('')}</div>
+  <label for="lTxt">信的內容</label><textarea id="lTxt" required placeholder="想對他說、但一直沒說出口的話……也可以寫給未來的自己。"></textarea><button class="go">投進郵筒</button></form></details>
+  <div data-live="sent"></div>
+  <div class="tip">信在拆信日之前會鎖在伺服器裡，連成員也讀不到。到了那天，只有收件人的信箱會顯示內容。</div>`},
+  live:{inbox:()=>{const L=letters().filter(c=>num(c.to)===meIdx).sort((a,b)=>String(a.date).localeCompare(String(b.date))),R=readSet(),
+    far=letters().filter(c=>num(c.to)!==meIdx&&num(c.who)!==meIdx&&dleft(c.date)>0).length;
+    return `<h3>${esc(who(meIdx))}的信箱（${L.length}）</h3>${L.length?`<ul class="list">${L.map(c=>{const n=dleft(c.date),rd=R.includes(c.id);
+     return `<li class="letter${n<=0&&!rd?' fresh':''}">${stampSVG(num(c.stamp)%4)}<div class="meta"><b>來自 ${esc(who(c.who))}</b><span>${n>0?`還有 ${n} 天・${esc(c.date)}`:(rd?'已拆開・':'可以拆了・')+esc(c.date)}</span></div>${n>0?'<p class="seal">信封還封著蠟，到那天才拆得開。</p>':rd?`<p>${esc(capOf(c)??'')}</p>`:`<button class="go" data-open="${esc(c.id)}">拆信</button>`}</li>`}).join('')}</ul>`:'<p class="empty">信箱還是空的。也許明天就會有人寫給你。</p>'}${far?`<p class="empty">燈塔還有 ${far} 封寫給別人的信在海上漂。</p>`:''}`},
+   sent:()=>{const L=letters().filter(c=>num(c.who)===meIdx).sort((a,b)=>num(b.ts)-num(a.ts));if(!L.length)return '';
+    return `<h3>寄出的信（${L.length}）</h3><ul class="list">${L.map(c=>{const n=dleft(c.date);return `<li class="letter">${stampSVG(num(c.stamp)%4)}<div class="meta"><b>給 ${esc(who(c.to))}</b><span>${n>0?`在路上・${esc(c.date)} 送達`:'已送達・'+esc(c.date)}</span>${del('capsules',c)}</div></li>`}).join('')}</ul>`}}}
+});
+paintTod();
 let cur=null;
 function paint(){if(!cur)return;const v=V[cur];
  document.querySelectorAll('#shB [data-live]').forEach(el=>el.innerHTML=v.live[el.dataset.live]());
@@ -524,26 +633,33 @@ $('#shB').addEventListener('submit',async e=>{e.preventDefault();const f=e.targe
  if(id==='fM'){S.meet=$('#mDate').value;saveCfg();return}
  if(id==='fV'){const d=$('#vDate').value;if(!d)return;if(S.dates.some(x=>x.date===d)){toast('這個日期已經在投票裡了');return}
   btn.disabled=true;if(await addItem('dates',{date:d,by:meIdx,votes:{[meIdx]:true}}))$('#vDate').value='';btn.disabled=false;return}
+ if(id==='fS'){const t=$('#sTxt').value.trim();if(!t)return;let x,y,n=0;do{x=14+Math.random()*292;y=14+Math.random()*172;n++}while(n<40&&(Math.hypot(x-272,y-44)<36||S.sky.some(q=>Math.hypot(q.x-x,q.y-y)<18)));
+  const st={id:uid(),who:+$('#sWho').value,text:t.slice(0,60),ts:Date.now(),x:Math.round(x),y:Math.round(y)};starSel=st.id;saveSky([st,...S.sky].slice(0,80));$('#sTxt').value='';toast('一顆新的星星亮起來了');return}
  let k,o,clr,files=[],max=0;
  if(id==='fD'){const t=$('#dTxt').value.trim();if(!t)return;k='diary';o={who:+$('#dWho').value,text:t,at:stamp()};clr=['#dTxt','#dImg'];files=$('#dImg').files;max=4}
  if(id==='fC'){const t=$('#cTxt').value.trim();if(!t)return;k='capsules';o={who:+$('#cWho').value,text:t,date:$('#cDate').value};clr=['#cTxt']}
+ if(id==='fL'){const t=$('#lTxt').value.trim();if(!t)return;if(!$('#lDate').value){toast('選一個拆信的日子');return}k='capsules';o={who:meIdx,to:+$('#lTo').value,stamp:+((f.querySelector('[name=lStamp]:checked')||{}).value||0),text:t,date:$('#lDate').value};clr=['#lTxt']}
  if(id==='fR'){const t=$('#rTitle').value.trim();if(!t)return;k='memories';o={kind:$('#rKind').value==='成果'?'成果':'回憶',title:t,note:$('#rNote').value.trim(),date:$('#rDate').value,who:+$('#rWho').value,at:stamp()};clr=['#rTitle','#rNote','#rImg'];files=$('#rImg').files;max=1}
  if(!k)return;btn.disabled=true;
  try{if(files.length){toast('照片處理中…');const ids=await upload(files,max);if(k==='diary')o.imgs=ids;else o.img=ids[0]}}
  catch(err){toast(be?'照片上傳失敗，請再試一次':'這台手機的空間不夠存照片了');btn.disabled=false;return}
  if(await addItem(k,o)){clr.forEach(s=>{const el=f.querySelector(s);if(el)el.value=''});f.querySelectorAll('.thumbs').forEach(t=>t.innerHTML='');
-  if(k==='diary'){const s=$('#dWho');if(s)s.value=String(nextIdx())}toast('已存好')}
+  if(k==='diary'){const s=$('#dWho');if(s)s.value=String(nextIdx())}toast(o.to!==undefined?`信寄出了，燈塔會替你保管到 ${o.date}`:'已存好')}
  btn.disabled=false});
 $('#shB').addEventListener('click',e=>{const t=e.target;
  const d=t.closest('[data-del]');if(d){if(d.dataset.del==='dates'||confirmDel(d))delItem(d.dataset.del,d.dataset.id);return}
+ const st=t.closest('[data-star]');if(st){starSel=starSel===st.dataset.star?'':st.dataset.star;paint();return}
+ const sd=t.closest('[data-sdel]');if(sd){if(confirmDel(sd))saveSky(S.sky.filter(q=>q.id!==sd.dataset.sdel));return}
+ const op=t.closest('[data-open]');if(op){markRead(op.dataset.open);toast('拆開了！');changed();return}
  const v=t.closest('[data-vote]');if(v){const x=S.dates.find(y=>y.id===v.dataset.vote);if(x)vote(x.id,meIdx,!voters(x).includes(meIdx));return}
  const p=t.closest('[data-pick]');if(p){S.meet=p.dataset.pick;saveCfg();toast('聚會日期定在 '+S.meet);return}
  const mf=t.closest('[data-mf]');if(mf){memF=mf.dataset.mf;document.querySelectorAll('[data-mf]').forEach(b=>b.classList.toggle('on',b===mf));paint();return}
  if(t.matches('img[src]'))showLb(t.src)});
+$('#shB').addEventListener('keydown',e=>{const st=e.target.closest&&e.target.closest('[data-star]');if(st&&(e.key==='Enter'||e.key===' ')){e.preventDefault();st.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 const confirmDel=b=>{if(b.dataset.armed){return true}b.dataset.armed='1';b.textContent='再按一次刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='刪除'}},3000);return false};
 $('#shB').addEventListener('change',e=>{const t=e.target,m=t.dataset.mem;
  if(m!==undefined){S.members[+m]=t.value.trim()||`成員 ${'ABCD'[+m]}`;saveCfg()}
- if(t.id==='meSel'){meIdx=+t.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(e){}paint()}
+ if(t.id==='meSel'){meIdx=+t.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(e){}changed()}
  if(t.type==='file'){const pv=t.closest('form').querySelector('.thumbs');pv.innerHTML='';[...t.files].slice(0,t.multiple?4:1).forEach(f=>{const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(f);pv.append(i)});if(t.multiple&&t.files.length>4)toast('最多 4 張，只會放前 4 張')}});
 const showLb=src=>{$('#lbImg').src=src;$('#lb').hidden=false};
 $('#lb').onclick=()=>{$('#lb').hidden=true;$('#lbImg').removeAttribute('src')};
@@ -820,7 +936,10 @@ function talkLines(){const L=[],ty=tday().slice(0,4),md=tday().slice(5);
  if(S.memories.length){const m=S.memories[Math.floor(Date.now()/6e5)%S.memories.length];L.push(m.kind==='成果'?`金庫裡的「${m.title}」，現在看還是覺得好厲害！`:`我最喜歡金庫裡那張「${m.title}」。`)}
  if(S.meet){const d=Math.round((local(S.meet)-today())/864e5);if(d>0)L.push(`再 ${d} 天就要見面了，好期待！`)}
  else if(S.dates.length){const top=[...S.dates].sort((a,b)=>voters(b).length-voters(a).length)[0];L.push(`聚會日期還在投票，目前 ${top.date} 最多票喔。`)}
- const lk=S.capsules.filter(c=>local(c.date)>today()).length;if(lk)L.push(`時光塔裡有 ${lk} 顆膠囊在等開封日。`);
+ const lk=caps().filter(c=>local(c.date)>today()).length;if(lk)L.push(`時光塔裡有 ${lk} 顆膠囊在等開封日。`);
+ {const u=unreadPost();if(u)L.push(`燈塔那邊有 ${u} 封給${who(meIdx)}的信可以拆了！快去看看～`);const w=letters().filter(c=>dleft(c.date)>0).length;if(w)L.push(`燈塔的郵差說，還有 ${w} 封信在海上漂，不知道是寫給誰的呢。`);
+  if(S.sky.length){const x=S.sky[Math.floor(Date.now()/6e5)%S.sky.length];L.push(`觀測台上已經有 ${S.sky.length} 顆許願星了，晚上我都會數一遍。`,`${who(x.who)}許的願是「${x.text.slice(0,16)}${x.text.length>16?'…':''}」，我也偷偷幫忙許了。`)}
+  L.push(`今晚是${moonName(moonPhase())}喔，${CONS[new Date().getMonth()][0]}也在天上。`)}
  const seen=pet().seen||{};Object.keys(seen).forEach(i=>{if(Date.now()-seen[i]>3*864e5)L.push(`好久沒看到${who(i)}了，有點想念……`)});
  const s=streakNow();if(s>=3)L.push(`大家已經連續 ${s} 天來看我了，好開心！`);
  const B=pet().best||{};if(B.catch)L.push(`${who(B.catch.who)}在接星星拿了 ${B.catch.score} 分，誰要來挑戰？`);if(B.whack)L.push(`${who(B.whack.who)}打地鼠戳了我 ${B.whack.score} 分……頭到現在還在暈。`);if(B.guess)L.push(`猜猜誰寫的，${who(B.guess.who)}最了解大家，拿了 ${B.guess.score} 分！`);{const l=[...MLV].reverse().find(l=>B[mKey(l[0])]);if(l){const r=B[mKey(l[0])];L.push(`魔法翻牌「${mLabel(l)}」的紀錄是${who(r.who)}的 ${r.score} 分喔。`)}}
@@ -1029,7 +1148,7 @@ $('#home').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#petBird'))tapBird()});
 $('#home').addEventListener('change',e=>{const t=e.target;
  if(t.id==='petCity'&&CITY[t.value]){const c=t.value;petSave(p=>{p.city=c},`讓${petName()}看${CITY[c][0]}的天氣`);loadWx(true)}});
-$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}paintHome()});
+$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}postDot();paintHome()});
 setInterval(()=>{if(homeOn){talkI++;$('#petSay').textContent=petLine(petNow())}},9000);setInterval(()=>{if(homeOn){loadWx();paintHome()}},60000);
 /* ---------- 小遊戲 ---------- */
 const GN={catch:'接星星',whack:'打地鼠',guess:'猜猜誰寫的',match:'魔法翻牌'},GD={catch:'拖著她左右飛，接住星星和糖果，小心雷雲！30 秒。',whack:'她會從洞裡冒出來，30 秒內戳越多越好。金色的 +3，雷雲不要戳！',guess:'她念一段樹屋日記，猜猜是誰寫的。共 5 題。',match:'翻開兩張一樣的動物牌。小雞、狐狸、小鹿、貓咪、兔子、貓頭鷹，每隻有 4 種表情，要看仔細喔！'};
@@ -1207,9 +1326,10 @@ async function startClaude(){let d=null;try{d=await window.claude.use('db')}catc
  if(!d)return false;db=d;mode='shared';S=fresh();changed();sync('連線中…','#f2b632');const {ok,err}=ok0();
  petReady=false;be={pet:b=>db.doc('config/pet').set(b),add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b),
   putImg:async d=>{const r=db.collection('photos').doc();await r.set({data:d});return r.id},getImg:async id=>{const x=await db.doc('photos/'+id).get();return x.exists?x.data().data:null},
-  delImg:id=>db.doc('photos/'+id).delete(),vote:(id,i,v)=>db.doc('dates/'+id).update({votes:{[i]:v}})};
+  delImg:id=>db.doc('photos/'+id).delete(),vote:(id,i,v)=>db.doc('dates/'+id).update({votes:{[i]:v}}),sky:b=>db.doc('config/sky').set(b)};
  db.doc('config/main').onSnapshot(s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err);
  db.doc('config/pet').onSnapshot(s=>onPet(s.data(),s.metadata.fromCache),err);
+ db.doc('config/sky').onSnapshot(s=>{S.sky=cleanSky(s.data());changed()},()=>{});
  LISTS.forEach(k=>db.collection(k).orderBy('ts','desc').onSnapshot(q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();if(k==='memories'&&!q.metadata.fromCache)memPop()},err));
  return true}
 async function startFirebase(cfg){sync('連線中…','#f2b632');
@@ -1242,8 +1362,9 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
    del:async(k,id)=>{await F.deleteDoc(F.doc(fs,k,id));if(k==='capsules')await F.deleteDoc(F.doc(fs,'capsuleText',id))},
    cfg:b=>F.setDoc(F.doc(fs,'config','main'),b),
    putImg:async d=>{const r=F.doc(F.collection(fs,'photos'));await F.setDoc(r,{data:d});return r.id},getImg:async id=>{const x=await F.getDoc(F.doc(fs,'photos',id));return x.exists()?x.data().data:null},
-   delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v})};
+   delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v}),sky:b=>F.setDoc(F.doc(fs,'config','sky'),b)};
   subs.push(F.onSnapshot(F.doc(fs,'config','pet'),s=>onPet(s.data(),s.metadata.fromCache),err));
+  subs.push(F.onSnapshot(F.doc(fs,'config','sky'),s=>{S.sky=cleanSky(s.data());changed()},()=>{}));
   subs.push(F.onSnapshot(F.doc(fs,'config','main'),{includeMetadataChanges:false},s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err));
   LISTS.forEach(k=>subs.push(F.onSnapshot(F.query(F.collection(fs,k),F.orderBy('ts','desc')),q=>{S[k]=q.docs.map(x=>({...x.data(),id:x.id}));ok(q.metadata);changed();if(k==='memories'&&!q.metadata.fromCache)memPop();
    if(k==='capsules')S.capsules.forEach(c=>{if(capText[c.id]===undefined&&local(c.date)<=today()){capText[c.id]='開封中…';

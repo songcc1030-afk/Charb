@@ -48,6 +48,20 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans T
 #bird{transition:transform .7s cubic-bezier(.5,0,.3,1)}
 #bird .bob{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
+.skyfx{position:absolute;inset:0;pointer-events:none}.skyfx svg{width:100%;height:100%;display:block}
+.frame[data-tod=dawn]{background:linear-gradient(170deg,#ffdcc0,#cdb8ea 75%)}.frame[data-tod=day]{background:linear-gradient(170deg,#fbf3cf,#bfe3ef 75%)}.frame[data-tod=dusk]{background:linear-gradient(170deg,#ffbf86,#7c5cae 75%)}.frame[data-tod=night]{background:linear-gradient(170deg,#0a0f2e,#2a2160 75%)}
+.skyfx .stars,.skyfx .moon,.skyfx .sun{opacity:0;transition:opacity 2s}[data-tod=night] .skyfx .stars,[data-tod=night] .skyfx .moon{opacity:1}[data-tod=dawn] .skyfx .stars,[data-tod=dusk] .skyfx .stars{opacity:.3}[data-tod=day] .skyfx .sun{opacity:1}[data-tod=dawn] .skyfx .sun,[data-tod=dusk] .skyfx .sun{opacity:.75}.frame[data-sky=dim] .skyfx .sun{opacity:.15}
+.skyfx .tw{animation:tw 3s ease-in-out infinite}.shoot{stroke-dasharray:66;stroke-dashoffset:66;animation:shoot 9s ease-out infinite}@keyframes shoot{0%,86%{stroke-dashoffset:66;opacity:1}93%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-66;opacity:0}}
+.frame:not([data-tod=day]) .land,.frame:not([data-tod=day]) .bd{filter:url(#tod)}
+.lt{opacity:0;transition:opacity 2s}[data-tod=dawn] .lt,[data-tod=dusk] .lt{opacity:.65}[data-tod=night] .lt{opacity:1}.lt,.aura,.ffl{pointer-events:none}
+.aura{opacity:.85;transition:opacity 2s}.haze{animation:pulse 5s ease-in-out infinite}[data-tod=night] .aura{opacity:1}
+.flow{animation:flow 2.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-56}}.flow2{animation:flow2 2s linear infinite}@keyframes flow2{to{stroke-dashoffset:-20}}
+.pulse{animation:pulse 3.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}
+.sp{animation:spore 6s linear infinite;animation-delay:var(--d)}@keyframes spore{0%{transform:translate(0,0);opacity:0}15%{opacity:1}80%{opacity:.8}100%{transform:translate(var(--x),-96px);opacity:0}}
+.smoke{animation:smoke 3.9s ease-out infinite}@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.8}100%{transform:translate(8px,-26px) scale(1.6);opacity:0}}.smoke{transform-box:fill-box;transform-origin:center}
+.bub{animation:bub 1.8s ease-in infinite}@keyframes bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.ffl{opacity:0;transition:opacity 2s}[data-tod=night] .ffl{opacity:1}[data-tod=dusk] .ffl{opacity:.5}.ffl circle{animation:ffl 7s ease-in-out infinite;filter:drop-shadow(0 0 3px #fff28a)}@keyframes ffl{0%,100%{transform:translate(0,0);opacity:.2}30%{transform:translate(10px,-8px);opacity:1}60%{transform:translate(-6px,-16px);opacity:.6}}
+@media(prefers-reduced-motion:reduce){.flow,.flow2,.sp,.pulse,.smoke,.bub,.ffl circle,.shoot,.skyfx .tw{animation:none}.sp{opacity:.7}}
 .spark{animation:tw 2.4s ease-in-out infinite}
 @keyframes tw{50%{opacity:.2}}
 @media(prefers-reduced-motion:reduce){#bird{transition:none}#bird .bob,.spark{animation:none}}
@@ -302,24 +316,135 @@ const B2=['#d99a5c','#c4834a','#e3ab6c','#b8743f'];let cliff='';
 for(let i=5;i<12;i++){const p=O[i],q=O[(i+1)%12],d1=40+(i*13)%26,d2=40+((i+1)*13)%26;
  cliff+=`<polygon points="${p} ${q} ${q[0]},${q[1]+d2} ${p[0]},${p[1]+d1}" fill="${B2[i%4]}"/><polygon points="${p[0]},${p[1]+d1} ${q[0]},${q[1]+d2} ${(p[0]+q[0])/2},${(p[1]+q[1])/2+d1+28}" fill="${B2[(i+2)%4]}"/>`}
 const sign=(x,y,t)=>`<g class="sign" transform="translate(${x} ${y})"><rect x="${-t.length*8-10}" y="-14" width="${t.length*16+20}" height="26" rx="13" fill="#fffef6" stroke="#2b254022"/><text y="5" text-anchor="middle">${t}</text></g>`;
-let helix='';for(let k=0;k<2;k++){let d='';for(let t=0;t<=60;t++){const yy=-12-t*2.4,xx=Math.sin(t/6+k*Math.PI)*12;d+=`${t?'L':'M'}${xx.toFixed(1)} ${yy.toFixed(1)}`}helix+=`<path d="${d}" stroke="${k?'#6bc27a':'#4a8fe0'}" stroke-width="6" fill="none" stroke-linejoin="round"/>`}
-let rungs='';for(let t=3;t<60;t+=6){rungs+=`<line x1="${(Math.sin(t/6)*12).toFixed(1)}" x2="${(Math.sin(t/6+Math.PI)*12).toFixed(1)}" y1="${-12-t*2.4}" y2="${-12-t*2.4}" stroke="#bfe0ff" stroke-width="2"/>`}
+/* 建築共用：六角平台（等角）、窗光 */
+const slab=(y,w,h,c)=>{const a=(w*.7).toFixed(1),b=(w*.25).toFixed(1),yb=(y+w*.25).toFixed(1),yh=(y+w*.25+h).toFixed(1);
+ return `<polygon points="${-w},${y} ${-a},${yb} ${-a},${yh} ${-w},${y+h}" fill="${c[1]}"/><polygon points="${-a},${yb} ${a},${yb} ${a},${yh} ${-a},${yh}" fill="${c[2]}"/><polygon points="${a},${yb} ${w},${y} ${w},${y+h} ${a},${yh}" fill="${c[3]}"/><polygon points="${-w},${y} ${-a},${(y-w*.25).toFixed(1)} ${a},${(y-w*.25).toFixed(1)} ${w},${y} ${a},${yb} ${-a},${yb}" fill="${c[0]}"/>`};
+const win=(x,y,w,h,r=1.5,c='#ffd27a')=>`<rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="${r+3}" fill="${c}" opacity=".6" filter="url(#bl3)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#ffe9a8"/>`;
+const halo=(x,y,r,c='#ffd27a')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".55" filter="url(#bl3)"/><circle cx="${x}" cy="${y}" r="${(r*.4).toFixed(1)}" fill="#fff4c8"/>`;
+const smoke=(x,y,c='#fff')=>`<g fill="${c}" opacity=".7">${[0,1,2].map(i=>`<circle class="smoke" cx="${x}" cy="${y}" r="${3+i}" style="animation-delay:${-i*1.3}s"/>`).join('')}</g>`;
+
+/* 時光塔：雙螺旋環繞玻璃塔身 */
+const HX=(t,k)=>[Math.sin(t/6+k*Math.PI)*17,-14-t*2.4,Math.cos(t/6+k*Math.PI)];
+let hxBack='',hxFront='',rungs='';const hxAll=['',''];
+for(let k=0;k<2;k++){let d='',f='',on=false;for(let t=0;t<=56;t++){const [x,y,z]=HX(t,k),p=`${x.toFixed(1)} ${y.toFixed(1)}`;d+=(t?'L':'M')+p;if(z>-.15){f+=(on?'L':'M')+p;on=true}else on=false}
+ hxAll[k]=d;const c=k?'#6bc27a':'#4a8fe0';hxBack+=`<path d="${d}" stroke="${c}" stroke-width="4.5" opacity=".5" fill="none"/>`;hxFront+=`<path d="${f}" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+for(let t=3;t<56;t+=4.5){const a=HX(t,0),b=HX(t,1);rungs+=`<line x1="${a[0].toFixed(1)}" x2="${b[0].toFixed(1)}" y1="${a[1].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#bfe0ff" stroke-width="2"/>`}
+const VEIN=['M-2 12C-16 16-30 12-46 20S-72 28-84 24','M4 13C18 19 34 15 50 23S66 33 80 31','M-3 15C-8 24-18 30-26 42','M3 15C10 23 8 33 20 44','M-30 4C-40 6-48 2-58 6','M30 4C42 8 50 4 62 8'];
+const FLORA=[[-50,14,'#7ff6ff'],[-38,22,'#e08bff'],[44,18,'#8dffc8'],[56,26,'#7ff6ff'],[-22,34,'#8dffc8'],[24,38,'#e08bff'],[-66,22,'#e08bff'],[70,30,'#8dffc8']];
+const spores=[...Array(14)].map((_,i)=>`<circle class="sp" cx="${(i*37)%76-38}" cy="${8-(i%5)*34}" r="${(1.3+(i%3)*.7).toFixed(1)}" fill="${['#7ff6ff','#d39bff','#8dffc8'][i%3]}" style="--d:${(-i*.61).toFixed(2)}s;--x:${(i%5-2)*7}px"/>`).join('');
+const towerAura=`<ellipse class="haze" cx="0" cy="-96" rx="44" ry="122" fill="#38e1ff" opacity=".22" filter="url(#bl12)"/><g class="pulse" filter="url(#bl6)"><path d="M0 -14V-150" stroke="#36d8ff" stroke-width="30" opacity=".5"/><path d="${hxAll[0]}" stroke="#3feaff" stroke-width="15" fill="none"/><path d="${hxAll[1]}" stroke="#c070ff" stroke-width="15" fill="none" opacity=".95"/><ellipse cx="0" cy="-160" rx="26" ry="16" fill="#7ff6ff" opacity=".6"/><ellipse cx="0" cy="-62" rx="24" ry="8" fill="#7ff6ff" opacity=".5"/><ellipse cx="0" cy="-112" rx="22" ry="7" fill="#d39bff" opacity=".5"/>${VEIN.map(d=>`<path d="${d}" stroke="#36e6ff" stroke-width="5" fill="none" opacity=".8"/>`).join('')}<circle cx="0" cy="-198" r="15" fill="#7ff6ff"/><ellipse cx="0" cy="4" rx="44" ry="12" fill="#2fd4ff" opacity=".35"/></g>
+<path d="${hxAll[0]}" stroke="#8ff8ff" stroke-width="3" fill="none" opacity=".9"/><path d="${hxAll[1]}" stroke="#e0a8ff" stroke-width="3" fill="none" opacity=".9"/><path d="M-11 -18V-148M11 -18V-148" stroke="#7ff6ff" stroke-width="1.2" opacity=".8"/><path class="flow" d="${hxAll[0]}" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="5 23" fill="none" stroke-linecap="round"/><path class="flow" style="animation-delay:-1.5s" d="${hxAll[1]}" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="5 23" fill="none" stroke-linecap="round"/>
+${VEIN.map((d,i)=>`<path class="flow2" style="animation-delay:${-i*.4}s" d="${d}" stroke="#b8fdff" stroke-width="1.3" stroke-dasharray="3 7" fill="none" stroke-linecap="round"/>`).join('')}
+<g class="pulse" style="animation-delay:-1.2s">${FLORA.map(([x,y,c])=>`<path d="M${x} ${y}q-1 -6 0 -9" stroke="${c}" stroke-width="1.2" fill="none"/><circle cx="${x}" cy="${y-10}" r="3.2" fill="${c}" opacity=".5" filter="url(#bl3)"/><circle cx="${x}" cy="${y-10}" r="1.8" fill="${c}"/>`).join('')}</g>
+<polygon points="0,-207 5,-198 0,-189 -5,-198" fill="#d9fffd"/>${spores}`;
+
 const B={
- tower:{x:110,y:290,bird:[150,318],svg:`<ellipse cx="0" cy="6" rx="46" ry="12" fill="#c99a52" opacity=".4"/><polygon points="-42,0 -30,-12 30,-12 42,0 30,10 -30,10" fill="#1f3460"/><polygon points="-42,0 -30,-12 30,-12 42,0" fill="#2e4c86"/>${[-34,-14,6,26].map(x=>`<rect x="${x}" y="-20" width="8" height="10" fill="#1f3460"/>`).join('')}${rungs}${helix}<g class="spark" fill="#e2534d">${[[-26,-30],[24,-44],[-20,-70],[22,-90],[-30,-60]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('')}</g><g class="spark" fill="#6fc4ef">${[[-6,-172],[8,-184],[-2,-196],[12,-166]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="5" height="5" transform="rotate(30 ${p[0]} ${p[1]})"/>`).join('')}</g>${sign(0,-212,'時光塔')}`},
- tree:{x:300,y:230,bird:[236,226],svg:`<ellipse cx="0" cy="44" rx="40" ry="9" fill="#c99a52" opacity=".4"/><polygon points="-9,44 9,44 7,-2 -7,-2" fill="#7a5a3c"/><polygon points="-9,44 -22,48 -6,36" fill="#6a4c33"/><polygon points="9,44 22,48 6,36" fill="#6a4c33"/><polygon points="-40,-4 -16,-16 0,-4 -24,6" fill="#3f8a6a"/><polygon points="40,-4 16,-16 0,-4 24,6" fill="#2f7458"/><rect x="-34" y="-8" width="64" height="6" fill="#9a7048"/><rect x="-24" y="-38" width="44" height="30" fill="#f6f2e8"/><polygon points="20,-38 32,-32 32,-6 20,-8" fill="#d9d2c2"/><rect x="-14" y="-30" width="12" height="10" fill="#7ec6dc"/><polygon points="-32,-36 -2,-70 28,-36" fill="#e2534d"/><polygon points="-2,-70 28,-36 36,-32" fill="#b83b3b"/><polygon points="22,-42 38,-62 50,-40" fill="#e86a5e"/><polygon points="30,44 44,22 58,44" fill="#e86a5e"/><polygon points="44,22 58,44 50,44" fill="#c34b45"/>${[0,8,16,24,32].map(y=>`<line x1="26" x2="36" y1="${y}" y2="${y}" stroke="#7a5a3c" stroke-width="2"/>`).join('')}<line x1="26" x2="26" y1="-4" y2="40" stroke="#7a5a3c" stroke-width="2"/><line x1="36" x2="36" y1="-4" y2="40" stroke="#7a5a3c" stroke-width="2"/>${sign(0,-86,'交換日記樹屋')}`},
- cottage:{x:262,y:360,bird:[196,382],svg:`<ellipse cx="4" cy="20" rx="58" ry="12" fill="#c99a52" opacity=".4"/><path d="M-60 -50 Q-20 -30 10 -56 Q40 -36 70 -46" stroke="#8b7d6b" fill="none"/>${[[-50,-45,'#e2534d'],[-36,-40,'#6fc4ef'],[-22,-38,'#f2b632'],[-6,-44,'#e2534d'],[20,-48,'#6fc4ef'],[36,-44,'#f2b632'],[54,-45,'#e2534d']].map(p=>`<polygon points="${p[0]-4},${p[1]} ${p[0]+4},${p[1]} ${p[0]},${p[1]+9}" fill="${p[2]}"/>`).join('')}<rect x="-44" y="-16" width="80" height="36" fill="#f6f2e8"/><polygon points="36,-16 56,-8 56,22 36,20" fill="#dcd5c4"/>${[0,1,2,3,4,5].map(i=>`<polygon points="${-48+i*16},-16 ${-32+i*16},-16 ${-24+i*16},-34 ${-40+i*16},-34" fill="${i%2?'#fff':'#e2534d'}"/>`).join('')}<rect x="-24" y="-64" width="22" height="30" fill="#f6f2e8"/><polygon points="-28,-64 -13,-84 2,-64" fill="#b83b3b"/><rect x="-18" y="-56" width="8" height="8" fill="#7ec6dc"/><rect x="-36" y="0" width="14" height="20" fill="#e2534d"/><rect x="0" y="-4" width="24" height="12" fill="#9fd3e6"/><polyline points="56,10 80,6 80,24 56,26" fill="none" stroke="#8b6a48" stroke-width="3"/>${sign(4,-100,'聚會小屋')}`},
- bank:{x:178,y:470,bird:[92,472],svg:`<ellipse cx="6" cy="34" rx="78" ry="14" fill="#c99a52" opacity=".4"/><polygon points="-56,34 -40,22 40,22 56,34" fill="#c9ced8"/><polygon points="-48,26 -36,16 36,16 48,26" fill="#e3e7ee"/><rect x="-56" y="-40" width="104" height="56" fill="#6e74d6"/><polygon points="48,-40 74,-28 74,22 48,16" fill="#4f55b4"/>${[-46,-26,-6,14,34].map(x=>`<rect x="${x}" y="-30" width="7" height="46" fill="#8f95ea"/>`).join('')}<rect x="54" y="-16" width="8" height="10" fill="#cfe7ff"/><rect x="64" y="-12" width="6" height="10" fill="#cfe7ff"/><polygon points="-64,-40 -50,-56 60,-56 76,-40" fill="#7c5a3a"/><polygon points="-56,-48 -46,-56 56,-56 66,-48" fill="#6aa84f"/><ellipse cx="-4" cy="-52" rx="20" ry="5" fill="#2e4c86"/><text x="-4" y="-48" text-anchor="middle" font-size="10" font-weight="900" fill="#f2b632">$</text><rect x="40" y="-70" width="22" height="14" fill="#cfe7ff" stroke="#4f55b4"/>${sign(4,-86,'回憶金庫')}`},
- home:{x:322,y:478,bird:[262,488],svg:`<ellipse cx="4" cy="12" rx="46" ry="10" fill="#c99a52" opacity=".4"/><polygon points="-32,10 -32,-24 32,-24 32,10" fill="#e4dcf6"/><polygon points="32,-24 44,-19 44,14 32,10" fill="#b9acdf"/><path d="M-10 10V-6a10 10 0 0 1 20 0v16z" fill="#6b3fc9"/><circle cx="6" cy="2" r="2" fill="#f2b632"/><rect x="15" y="-16" width="11" height="11" rx="2" fill="#ffd27a"/><rect x="-27" y="-16" width="11" height="11" rx="2" fill="#ffd27a"/><polygon points="-44,-20 50,-20 16,-60 32,-86 2,-66" fill="#2a2343"/><polygon points="-44,-20 2,-66 16,-60 4,-20" fill="#3a3060"/><polygon points="-30,-28 40,-28 34,-36 -22,-36" fill="#6b3fc9"/><g class="spark" fill="#f2d36b"><polygon points="40,-90 42,-85 47,-83 42,-81 40,-76 38,-81 33,-83 38,-85"/></g><path d="M-36 0c-6-4-10 2-6 6" stroke="#7aa05a" stroke-width="3" fill="none"/>${sign(2,-104,'小魔女的家')}`}
+ tower:{x:110,y:290,bird:[150,318],name:'時光塔',sg:[0,-226],svg:`<ellipse cx="0" cy="10" rx="52" ry="14" fill="#c99a52" opacity=".4"/>
+${slab(0,46,7,['#2e4c86','#1c2f5a','#24407a','#162646'])}
+${[-38,38].map(x=>`<rect x="${x-1}" y="-14" width="2" height="12" fill="#162646"/><circle cx="${x}" cy="-16" r="3" fill="#bfe0ff"/>`).join('')}
+${slab(-9,30,9,['#3a5c9c','#21386a','#2b4884','#1a2c56'])}
+<path d="M-6 6V-2a6 6 0 0 1 12 0V6z" fill="#0f1a33"/><polygon points="-10,6 10,6 13,13 -13,13" fill="#3a5c9c"/><line x1="-12" y1="9.5" x2="12" y2="9.5" stroke="#21386a"/>
+${hxBack}
+<polygon points="-12,-15 0,-12 0,-152 -7,-154" fill="#2a4680"/><polygon points="0,-12 12,-15 7,-154 0,-152" fill="#1b2f5a"/>
+<path d="M-6 -20V-148" stroke="#6f9ae0" stroke-width="1.2" opacity=".6"/>${[-34,-52,-80,-98,-126].map(y=>`<rect x="-4" y="${y}" width="4" height="7" rx="1" fill="#9fc8ff"/>`).join('')}
+${slab(-62,20,3,['#5277c0','#22386a','#2e4a86','#1a2c56'])}${slab(-112,18,3,['#5277c0','#22386a','#2e4a86','#1a2c56'])}
+${rungs}${hxFront}
+${slab(-152,22,7,['#3a5c9c','#1c2f5a','#24407a','#162646'])}
+<path d="M-16 -157A16 15 0 0 1 16 -157Z" fill="#9fe8ff" opacity=".9"/><path d="M-16 -157A16 15 0 0 1 16 -157M0 -172V-157M-9 -169Q-6 -162 -7 -157M9 -169Q6 -162 7 -157" stroke="#2e4c86" stroke-width="1.4" fill="none"/>
+<polygon points="-3,-171 3,-171 0,-192" fill="#2e4c86"/><polygon points="0,-207 5,-198 0,-189 -5,-198" fill="#4fd9ef"/><polygon points="0,-207 5,-198 0,-198" fill="#9ff3ff"/>`,
+  lt:`${win(-4,-80,4,7,1,'#7ff6ff')}${win(-4,-126,4,7,1,'#7ff6ff')}${halo(-38,-16,6,'#bfe0ff')}${halo(38,-16,6,'#bfe0ff')}<path d="M-6 6V-2a6 6 0 0 1 12 0V6z" fill="#7ff6ff" opacity=".8"/>`,
+  fx:towerAura},
+ tree:{x:300,y:230,bird:[236,226],name:'交換日記樹屋',sg:[0,-104],svg:`<ellipse cx="0" cy="46" rx="50" ry="10" fill="#c99a52" opacity=".4"/>
+<polygon points="-54,-30 -42,-70 -10,-90 -12,-40" fill="#76a04a"/><polygon points="8,-92 44,-74 56,-32 10,-40" fill="#8db556"/><polygon points="-42,-70 -10,-90 8,-92 -2,-58" fill="#a9c96a"/><polygon points="44,-74 8,-92 -2,-58 10,-40" fill="#76a04a"/><polygon points="-54,-30 -12,-40 -30,-18" fill="#8db556"/><polygon points="56,-32 10,-40 34,-16" fill="#6a9442"/><polygon points="-26,-82 -10,-90 -14,-74" fill="#c9dd8a"/>
+<polygon points="-10,44 10,44 8,-4 -8,-4" fill="#7a5a3c"/><polygon points="2,44 10,44 8,-4 2,-4" fill="#66492f"/><polygon points="-10,44 -26,48 -8,36" fill="#6a4c33"/><polygon points="10,44 26,49 8,36" fill="#5a3f2a"/><path d="M-4 40V20M-6 14V0M4 30V8" stroke="#5c4128" stroke-width="1.2"/>
+<polygon points="-6,22 -34,-2 -30,-4 -4,17" fill="#6a4c33"/><polygon points="6,22 36,-2 32,-4 4,17" fill="#5a3f2a"/>
+<path d="M-36 2V28M-22 2V28" stroke="#b08a5c" stroke-width="1.3"/><rect x="-39" y="27" width="20" height="4" rx="1" fill="#9a7048"/>
+<path d="M-24 44V33" stroke="#7a5a3c" stroke-width="2"/><rect x="-30" y="27" width="12" height="8" rx="2" fill="#e2534d"/><rect x="-29" y="29" width="7" height="2" fill="#a33631"/><path d="M-18 28v-5h3" stroke="#f2b632" stroke-width="1.5" fill="none"/>
+<polygon points="-44,-4 -32,-12 36,-12 48,-4" fill="#b8875a"/>${[-30,-16,-2,12,26].map(x=>`<line x1="${x}" y1="-12" x2="${x-4}" y2="-4" stroke="#9a7048" stroke-width=".8"/>`).join('')}<rect x="-44" y="-4" width="92" height="6" fill="#8a6240"/>
+<rect x="-24" y="-40" width="40" height="30" fill="#f6f2e8"/>${[-34,-28,-22,-16].map(y=>`<line x1="-24" x2="16" y1="${y}" y2="${y}" stroke="#e6dccb"/>`).join('')}<polygon points="16,-40 30,-46 30,-15 16,-10" fill="#d9d2c2"/><rect x="21" y="-36" width="5" height="8" fill="#8fd3f0"/>
+<polygon points="-24,-40 -4,-58 16,-40" fill="#f6f2e8"/><circle cx="-4" cy="-47" r="4.5" fill="#8fd3f0" stroke="#9a7048" stroke-width="1.5"/><path d="M-8.5 -47h9M-4 -51.5v9" stroke="#9a7048"/>
+<polygon points="-4,-62 18,-38 34,-44 12,-68" fill="#c23f3a"/>${[0,1,2].map(i=>`<line x1="${-1+i*5.5}" y1="${-58.5+i*6}" x2="${15+i*5.5}" y2="${-64.5+i*6}" stroke="#a33631"/>`).join('')}<path d="M-29 -36L-4 -62L19 -37" stroke="#e2534d" stroke-width="5" fill="none" stroke-linejoin="round"/>
+<rect x="18" y="-66" width="6" height="12" fill="#a35a3a"/><rect x="17" y="-68" width="8" height="3" fill="#8a4a30"/>
+<rect x="-19" y="-32" width="11" height="11" fill="#8fd3f0" stroke="#9a7048" stroke-width="1.5"/><path d="M-13.5 -32v11M-19 -26.5h11" stroke="#9a7048"/><rect x="-21" y="-20" width="15" height="3" fill="#9a7048"/><circle cx="-18" cy="-21" r="1.6" fill="#e2534d"/><circle cx="-13.5" cy="-21.5" r="1.6" fill="#f2b632"/><circle cx="-9" cy="-21" r="1.6" fill="#e2534d"/>
+<rect x="1" y="-30" width="10" height="20" rx="1" fill="#9a7048"/><circle cx="9" cy="-20" r="1" fill="#f2b632"/>
+${[-40,-28,-16,-2,28,40,46].map(x=>`<rect x="${x}" y="-15" width="2" height="11" fill="#7a5a3c"/>`).join('')}<path d="M-41 -14H-4M28 -14H47" stroke="#7a5a3c" stroke-width="2"/>
+<path d="M21 -36V-29" stroke="#5c4128"/><rect x="18" y="-29" width="6" height="7" rx="1.5" fill="#f2b632"/>
+<path d="M30 2L33 44M38 2L41 44" stroke="#7a5a3c" stroke-width="2"/>${[8,14,20,26,32,38].map(y=>`<line x1="${30+y*.07}" x2="${38+y*.07}" y1="${y}" y2="${y}" stroke="#7a5a3c" stroke-width="1.5"/>`).join('')}`,
+  lt:`${win(-19,-32,11,11)}${halo(-4,-47,5)}${halo(21,-25,8)}${win(21,-36,5,8)}`},
+ cottage:{x:262,y:360,bird:[196,382],name:'聚會小屋',sg:[2,-104],svg:`<ellipse cx="6" cy="22" rx="64" ry="12" fill="#c99a52" opacity=".4"/>
+<rect x="-44" y="-30" width="78" height="50" fill="#f6f2e8"/>${[-18,-8,2].map(y=>`<line x1="-44" x2="34" y1="${y}" y2="${y}" stroke="#ece4d4"/>`).join('')}
+<polygon points="34,-30 56,-38 56,12 34,20" fill="#dcd5c4"/><rect x="40" y="-20" width="9" height="12" fill="#8fd3f0" stroke="#b8ae9a" stroke-width="1.2"/><path d="M44.5 -20v12" stroke="#b8ae9a"/>
+<polygon points="34,-30 56,-38 46,-60" fill="#e7e0d0"/><circle cx="45" cy="-43" r="3.5" fill="#8fd3f0" stroke="#b8ae9a"/>
+<polygon points="-50,-28 40,-28 51,-60 -39,-60" fill="#e2534d"/>${[-36,-44,-52].map((y,i)=>`<line x1="${-48+i*3}" y1="${y}" x2="${43+i*3}" y2="${y}" stroke="#c23f3a" stroke-width="1.2"/>`).join('')}<polygon points="40,-28 51,-60 56,-38 50,-32" fill="#b23733"/><line x1="-39" y1="-60" x2="51" y2="-60" stroke="#a33631" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="-18" y="-52" width="18" height="14" fill="#f6f2e8"/><polygon points="-21,-51 -9,-62 3,-51" fill="#c23f3a"/><rect x="-14" y="-49" width="10" height="9" fill="#8fd3f0" stroke="#9a7048"/><path d="M-9 -49v9" stroke="#9a7048"/>
+<rect x="20" y="-74" width="9" height="20" fill="#a35a3a"/><rect x="18" y="-77" width="13" height="4" fill="#8a4a30"/>${smoke(24,-80)}
+<path d="M-49 -26${[...Array(12)].map((_,i)=>`Q${-45+i*7.6} -21 ${-41.4+i*7.6} -26`).join('')}" stroke="#6d6585" stroke-width=".8" fill="none"/>
+${[...Array(12)].map((_,i)=>`<circle cx="${-45+i*7.6}" cy="-23" r="1.6" fill="${['#f2b632','#6fc4ef','#e2534d','#8dd36f'][i%4]}"/>`).join('')}
+<rect x="-38" y="-4" width="34" height="20" fill="#8fd3f0" stroke="#fff" stroke-width="2"/><path d="M-27 -4v20M-15 -4v20M-38 6h34" stroke="#fff" stroke-width="1.2"/><rect x="-36" y="10" width="30" height="5" fill="#f2b632" opacity=".5"/>
+${[0,1,2,3,4].map(i=>`<polygon points="${-42+i*8},-16 ${-34+i*8},-16 ${-32+i*8},-7 ${-40+i*8},-7" fill="${i%2?'#fff':'#e2534d'}"/>`).join('')}<path d="M-40 -7${[0,1,2,3,4].map(i=>`q4 4 8 0`).join('')}" fill="#e2534d"/>
+<rect x="6" y="-12" width="16" height="32" rx="1" fill="#e2534d"/><rect x="9" y="-9" width="10" height="9" rx="1" fill="#ffd9a8"/><circle cx="19" cy="6" r="1.3" fill="#f2b632"/><polygon points="2,20 26,20 28,25 0,25" fill="#cfc6b4"/>
+<rect x="4" y="-17" width="20" height="4" rx="2" fill="#2b2540"/><text x="14" y="-13.8" font-size="3.6" text-anchor="middle" fill="#fff" font-weight="700">PARTY</text>
+<path d="M-52 4V-40M-58 6V-30M-47 6V-34" stroke="#8b7d6b" stroke-width=".7"/><ellipse cx="-52" cy="-46" rx="6" ry="7" fill="#f27a9c"/><ellipse cx="-59" cy="-36" rx="5" ry="6" fill="#6fc4ef"/><ellipse cx="-46" cy="-38" rx="5" ry="6" fill="#f2b632"/><circle cx="-54" cy="-48" r="1.5" fill="#fff" opacity=".7"/>
+<path d="M54 26V2" stroke="#8b7d6b" stroke-width="1.5"/><polygon points="38,4 54,-6 70,4" fill="#6fc4ef"/><polygon points="46,4 54,-6 62,4" fill="#fff"/><ellipse cx="54" cy="18" rx="9" ry="3" fill="#cfc6b4"/><path d="M48 18v8M60 18v8" stroke="#8b7d6b"/>`,
+  lt:`${win(-38,-4,34,20)}${win(9,-9,10,9)}${win(-14,-49,10,9)}${win(40,-20,9,12)}${[...Array(12)].map((_,i)=>halo(-45+i*7.6,-23,3.4,['#f2b632','#6fc4ef','#ff8a80','#8dd36f'][i%4])).join('')}`},
+ bank:{x:178,y:470,bird:[92,472],name:'回憶金庫',sg:[4,-90],svg:`<ellipse cx="8" cy="38" rx="82" ry="14" fill="#c99a52" opacity=".4"/>
+${[[-64,32,132],[-58,26,120],[-52,20,108]].map(([x,y,w])=>`<polygon points="${x},${y} ${x+8},${y-4} ${x+w+8},${y-4} ${x+w},${y}" fill="#eef0f6"/><rect x="${x}" y="${y}" width="${w}" height="6" fill="#c9ced8"/><polygon points="${x+w},${y} ${x+w+8},${y-4} ${x+w+8},${y+2} ${x+w},${y+6}" fill="#aeb4c2"/>`).join('')}
+<polygon points="50,-44 72,-52 72,12 50,20" fill="#4f55b4"/>${[0,1].map(i=>`<path d="M${56+i*9} 2V-14a3.5 3.5 0 0 1 7 -2.5V-0.5z" fill="#2f3480"/>`).join('')}
+<rect x="-48" y="-38" width="98" height="58" fill="#5359b8"/>
+<circle cx="1" cy="2" r="15" fill="#d99a1e"/><circle cx="1" cy="2" r="12.5" fill="#f2b632"/><circle cx="1" cy="2" r="8" fill="none" stroke="#c4831a" stroke-width="1.5"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return `<line x1="${(1+Math.cos(a)*3).toFixed(1)}" y1="${(2+Math.sin(a)*3).toFixed(1)}" x2="${(1+Math.cos(a)*8).toFixed(1)}" y2="${(2+Math.sin(a)*8).toFixed(1)}" stroke="#c4831a" stroke-width="1.6"/>`}).join('')}<circle cx="1" cy="2" r="2.6" fill="#fff4c8"/>
+${[-46,-28,-10,12,30,48].map(x=>`<rect x="${x-5}" y="-36" width="10" height="52" fill="#eef0fb"/><rect x="${x+1}" y="-36" width="4" height="52" fill="#cfd3ee"/><path d="M${x-2.5} -34V14M${x} -34V14" stroke="#d9dcf2" stroke-width=".8"/><rect x="${x-7}" y="-40" width="14" height="4" fill="#f6f7fd"/><rect x="${x-7}" y="14" width="14" height="4" fill="#dfe2f2"/>`).join('')}
+<rect x="-56" y="-50" width="112" height="10" fill="#eef0fb"/><rect x="-56" y="-44" width="112" height="2" fill="#cfd3ee"/>${[...Array(18)].map((_,i)=>`<rect x="${-54+i*6.2}" y="-49" width="3" height="3" fill="#cfd3ee"/>`).join('')}
+<polygon points="56,-50 78,-58 78,-48 56,-40" fill="#c4c9e6"/>
+<polygon points="0,-74 56,-50 78,-58 22,-82" fill="#5a60c4"/><polygon points="-58,-50 0,-74 58,-50" fill="#f6f7fd"/><polygon points="-46,-52 0,-70 46,-52" fill="#dfe2f2"/><circle cx="0" cy="-58" r="6" fill="#f2b632"/><path d="M0 -62l1.2 2.6 2.8.3-2.1 1.9.6 2.8L0 -55.8l-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#fff"/>
+${[-70,76].map(x=>`<path d="M${x} 34V6" stroke="#4a4f7a" stroke-width="2"/><rect x="${x-4}" y="0" width="8" height="8" rx="2" fill="#4a4f7a"/><rect x="${x-2.5}" y="1.5" width="5" height="5" rx="1" fill="#fff4c8"/>`).join('')}`,
+  lt:`${halo(-70,4,9)}${halo(76,4,9)}${[0,1].map(i=>`<path d="M${56+i*9} 2V-14a3.5 3.5 0 0 1 7 -2.5V-0.5z" fill="#ffe9a8"/>`).join('')}<circle cx="1" cy="2" r="20" fill="#ffd27a" opacity=".45" filter="url(#bl6)"/><circle cx="0" cy="-58" r="9" fill="#ffd27a" opacity=".5" filter="url(#bl3)"/>`},
+ home:{x:322,y:478,bird:[262,488],name:'小魔女的家',sg:[2,-110],svg:`<ellipse cx="6" cy="14" rx="54" ry="11" fill="#c99a52" opacity=".4"/>
+<rect x="-34" y="2" width="68" height="9" fill="#8d86a3"/><polygon points="34,2 48,-3 48,6 34,11" fill="#6f6889"/>${[-28,-16,-4,8,20].map((x,i)=>`<rect x="${x}" y="${i%2?4:6}" width="9" height="4" rx="1.5" fill="#a59fbb"/>`).join('')}
+<rect x="-32" y="-28" width="64" height="31" fill="#e4dcf6"/><path d="M-32 -28H32M-32 -10H32M-20 -28V3M20 -28V3M-32 -28L-20 -10M32 -28L20 -10" stroke="#5a3e7a" stroke-width="2.2" fill="none"/>
+<polygon points="32,-28 46,-34 46,-3 32,3" fill="#b9acdf"/><circle cx="39" cy="-18" r="4" fill="#ffd27a" stroke="#5a3e7a" stroke-width="1.5"/>
+<rect x="-30" y="-22" width="10" height="10" fill="#ffd27a"/><path d="M-30 -22l10 10M-20 -22l-10 10" stroke="#5a3e7a" stroke-width=".9"/><rect x="-33" y="-23" width="3" height="12" fill="#6b3fc9"/><rect x="-20" y="-23" width="3" height="12" fill="#6b3fc9"/>
+<rect x="20" y="-22" width="10" height="10" fill="#ffd27a"/><path d="M20 -22l10 10M30 -22l-10 10" stroke="#5a3e7a" stroke-width=".9"/><rect x="17" y="-23" width="3" height="12" fill="#6b3fc9"/><rect x="30" y="-23" width="3" height="12" fill="#6b3fc9"/>
+<rect x="-31" y="-11" width="12" height="3" fill="#7a5a3c"/><circle cx="-28" cy="-12" r="1.6" fill="#f27a9c"/><circle cx="-24" cy="-12.5" r="1.6" fill="#c48bff"/><rect x="19" y="-11" width="12" height="3" fill="#7a5a3c"/><circle cx="22" cy="-12" r="1.6" fill="#c48bff"/><circle cx="27" cy="-12.5" r="1.6" fill="#f27a9c"/>
+<path d="M-10 3V-8a10 10 0 0 1 20 0V3z" fill="#6b3fc9"/><path d="M-10 3V-8a10 10 0 0 1 20 0" stroke="#3a2a5c" stroke-width="2" fill="none"/><path d="M2 -12a4 4 0 1 0 2 6 3.2 3.2 0 1 1 -2 -6z" fill="#ffd27a"/><circle cx="6" cy="-2" r="1.5" fill="#f2b632"/>
+<polygon points="-13,3 13,3 16,11 -16,11" fill="#a59fbb"/>
+<polygon points="-48,-26 50,-26 60,-33 -38,-33" fill="#2a2343"/>
+<path d="M-38 -31Q-8 -42 6 -76Q16 -94 40 -102Q28 -88 26 -74Q30 -48 58 -33Z" fill="#2a2343"/><path d="M-38 -31Q-8 -42 6 -76L12 -60Q6 -40 4 -31Z" fill="#3a3060"/><path d="M6 -76Q16 -94 40 -102Q28 -88 26 -74Z" fill="#3a3060"/>
+<path d="M-26 -36Q8 -44 50 -37L46 -44Q8 -50 -18 -43Z" fill="#7c4fe0"/><rect x="8" y="-49" width="8" height="8" rx="1" fill="none" stroke="#f2b632" stroke-width="2"/>
+<circle cx="18" cy="-62" r="5" fill="#ffd27a" stroke="#1a1530" stroke-width="2"/><path d="M18 -67v10M13 -62h10" stroke="#1a1530" stroke-width="1"/>
+<polygon points="34,-62 41,-64 44,-80 37,-79" fill="#5a4a7a"/><rect x="35" y="-83" width="11" height="4" rx="1" fill="#3a3060" transform="rotate(-8 40 -81)"/>${smoke(42,-88,'#c48bff')}
+<path d="M-40 -26v8" stroke="#2b2540"/><path d="M-40 -18l1.8 3.6 4 .5-2.9 2.8.7 4L-40 -9l-3.6 1.9.7-4-2.9-2.8 4-.5z" fill="#f2b632"/>
+<path d="M52 10L44 -20" stroke="#8a6240" stroke-width="2"/><path d="M52 10l-6 4 12 2 0 -6z" fill="#d9a441"/>
+<ellipse cx="26" cy="12" rx="6" ry="4.5" fill="#f08a2c"/><path d="M23 12a3 4 0 0 1 6 0" stroke="#c96a1c" fill="none"/><path d="M26 7.5v-2.5" stroke="#5a8a3a" stroke-width="1.5"/>
+<path d="M-56 4a10 9 0 0 0 20 0z" fill="#2b2540"/><ellipse cx="-46" cy="4" rx="10" ry="3" fill="#56d364"/><path d="M-54 13l2 -5M-38 13l-2 -5" stroke="#2b2540" stroke-width="1.6"/>${[0,1,2].map(i=>`<circle class="bub" cx="${-49+i*3}" cy="2" r="${1.5+i*.4}" fill="#8dffa0" style="animation-delay:${-i*.6}s"/>`).join('')}`,
+  lt:`${win(-30,-22,10,10)}${win(20,-22,10,10)}${halo(18,-62,7)}${halo(39,-18,6)}${halo(2,-9,6)}<ellipse cx="-46" cy="2" rx="14" ry="7" fill="#56d364" opacity=".6" filter="url(#bl3)"/>${halo(-40,-13,6,'#f2b632')}`}
 };
+
 const order=['tower','tree','cottage','bank','home'];
 const isl=$('#island');
-isl.innerHTML=`<g class="spark" fill="#fff" opacity=".8"><circle cx="40" cy="90" r="2"/><circle cx="360" cy="70" r="2.5"/><circle cx="380" cy="540" r="2"/></g>
-<ellipse cx="210" cy="580" rx="170" ry="14" fill="#2b2540" opacity=".08"/>${cliff}${top}
+const FF=[[90,200],[250,180],[330,260],[60,380],[150,400],[230,300],[350,420],[120,520],[280,560],[200,250]];
+isl.innerHTML=`<defs><filter id="tod" color-interpolation-filters="sRGB"><feColorMatrix id="todM" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter><filter id="bl3" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter><filter id="bl6" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="5"/></filter><filter id="bl12" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>
+<ellipse cx="210" cy="580" rx="170" ry="14" fill="#2b2540" opacity=".08"/><g class="land">${cliff}${top}
 ${tree(160,150,.9,1)}${tree(220,160,.8,2)}${tree(352,180,1,0)}${tree(382,232,.8,3)}${tree(60,240,.9,2)}${tree(30,330,.7,1)}
-${[[168,240],[345,295],[82,520],[262,520]].map(p=>rock(...p)).join('')}
-${order.map(k=>{const b=B[k];return `<g class="bld" data-k="${k}" tabindex="0" role="button" aria-label="${b.svg.match(/<text y="5" text-anchor="middle">([^<]+)/)[1]}"><g transform="translate(${b.x} ${b.y})">${b.svg}</g></g>`}).join('')}
-${tree(374,352,.8,1)}${tree(66,420,1,0)}${tree(64,560,.9,1)}
+${[[168,240],[345,295],[82,520],[262,520]].map(p=>rock(...p)).join('')}</g>
+${order.map(k=>{const b=B[k];return `<g class="bld" data-k="${k}" tabindex="0" role="button" aria-label="${b.name}"><g transform="translate(${b.x} ${b.y})"><g class="bd">${b.svg}</g><g class="lt">${b.lt||''}</g>${b.fx?`<g class="aura">${b.fx}</g>`:''}${sign(b.sg[0],b.sg[1],b.name)}</g></g>`}).join('')}
+<g class="land">${tree(374,352,.8,1)}${tree(66,420,1,0)}${tree(64,560,.9,1)}</g>
+<g class="ffl" pointer-events="none">${FF.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff6a8" style="animation-delay:${(-i*.9).toFixed(1)}s"/>`).join('')}</g>
 <g id="bird" style="transform:translate(205px,300px)"><g class="bob"><ellipse cx="0" cy="22" rx="16" ry="4" fill="#2b2540" opacity=".2"/><use href="#witch" x="-24" y="-36" width="48" height="56"/></g></g>`;
+
+/* ---------- 白天黑夜 ---------- */
+const TODM={dawn:'1.02 .06 0 0 .02  0 .9 .04 0 .01  .02 .04 .9 0 .03  0 0 0 1 0',dusk:'.96 .05 0 0 .02  0 .84 .05 0 0  .03 .05 .86 0 .05  0 0 0 1 0',night:'.3 .04 .02 0 0  .02 .34 .08 0 .02  .08 .14 .66 0 .08  0 0 0 1 0'};
+const todOf=d=>{const h=d.getHours()+d.getMinutes()/60;return h>=5&&h<6.5?'dawn':h>=6.5&&h<17?'day':h>=17&&h<18.8?'dusk':'night'};
+(()=>{let st='';for(let i=0;i<70;i++){const x=(i*97)%400,y=(i*53)%360+(i%7)*8,r=(i%5?.9:1.7);st+=`<circle class="${i%3?'':'tw'}" cx="${x}" cy="${y}" r="${r}" fill="#fff" style="animation-delay:${(-i*.37).toFixed(2)}s"/>`}
+ const sky=document.createElement('div');sky.className='skyfx';sky.setAttribute('aria-hidden','true');
+ sky.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice"><defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><radialGradient id="moonG"><stop offset="0" stop-color="#fffbe8" stop-opacity=".7"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient></defs>
+<g class="stars">${st}<path class="shoot" d="M300 70l-60 26" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<g class="sun"><circle cx="58" cy="150" r="70" fill="url(#sunG)"/><circle cx="58" cy="150" r="20" fill="#fff3b8"/></g>
+<g class="moon"><circle cx="340" cy="150" r="46" fill="url(#moonG)"/><mask id="moonM"><rect x="300" y="110" width="80" height="80" fill="#fff"/><circle cx="349" cy="143" r="16" fill="#000"/></mask><g mask="url(#moonM)"><circle cx="340" cy="150" r="18" fill="#fff6d8"/><circle cx="333" cy="157" r="2.4" fill="#ece2bd"/><circle cx="329" cy="147" r="1.6" fill="#ece2bd"/></g></g></svg>`;
+ $('#frame').insertBefore(sky,$('#frame .map'))})();
+function paintTod(){const t=todOf(new Date()),fr=$('#frame');let k='';try{k=wxKind(WX)}catch(e){}
+ fr.dataset.tod=t;fr.dataset.sky=['rain','storm','snow','fog','cloud'].includes(k)?'dim':'';
+ if(TODM[t])$('#todM').setAttribute('values',TODM[t])}
+paintTod();setInterval(paintTod,6e4);
 
 /* ---------- 面板 ---------- */
 const ICO={tower:['#1f3460','#4a8fe0'],tree:['#e2534d','#fff'],cottage:['#f2b632','#fff'],bank:['#6e74d6','#f2b632'],me:['#2a2343','#6fc4ef']};

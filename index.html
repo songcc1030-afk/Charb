@@ -55,6 +55,12 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans T
 .stamps{display:flex;gap:10px;margin:4px 0 6px}.stp{cursor:pointer;position:relative}.stp input{position:absolute;opacity:0}.stp .stamp{width:44px;height:52px;display:block;border-radius:4px;transition:transform .15s}.stp input:checked+.stamp{transform:rotate(-6deg) scale(1.08);outline:3px solid var(--acc);outline-offset:2px}.stp input:focus-visible+.stamp{outline:3px solid var(--acc)}
 .list li.letter{position:relative;padding-right:60px;background:light-dark(#fffaf0,#221d3a)}.letter .stamp{position:absolute;right:10px;top:10px;width:36px;height:42px;transform:rotate(4deg)}.letter.fresh{border-color:#e2534d}.letter .go{margin-top:8px}.seal{color:var(--soft);font-size:14px}
 .ptypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 2px}.ptypes label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}.ptypes input{width:20px;height:20px;accent-color:var(--acc)}
+.lhd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.lhd label{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px}.lhd select.mini{width:auto;min-height:34px;padding:2px 8px;font-size:14px}
+.soc{display:flex;align-items:center;gap:4px;margin-top:6px;flex-wrap:wrap}.soc button{display:flex;align-items:center;gap:4px;border:0;background:none;padding:6px 8px;min-height:40px;border-radius:10px;cursor:pointer;color:var(--ink);font:700 15px "Baloo 2","Noto Sans TC"}.soc button:hover{background:light-dark(#f4efff,#2d2550)}.soc svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.soc .lk.on svg{fill:#f2557a;stroke:#f2557a;animation:pop .3s}@keyframes pop{50%{transform:scale(1.3)}}.soc .cmb.on svg{fill:light-dark(#e9e2ff,#3a3160)}.soc small{color:var(--soft);font-size:12px;margin-left:4px}
+.cmore{border:0;background:none;color:var(--soft);font:14px "Noto Sans TC";padding:2px 8px;cursor:pointer;min-height:32px}
+.cms{margin-top:4px;border-top:1px dashed var(--line);padding-top:8px;display:grid;gap:8px}.cmi p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}.cmi p b{margin-right:6px}.cmi span{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:12px}.cmi .del{min-height:28px;margin:0;border:0;background:none;color:var(--soft);font:12px "Noto Sans TC";cursor:pointer;padding:0 4px}.cnone{color:var(--soft);font-size:13px;margin:0}
+.cform{display:flex;gap:8px;align-items:center}.cform input{flex:1;min-width:0}.cform .go{margin:0;min-height:40px;padding:0 14px}
 .skyfx{position:absolute;inset:0;pointer-events:none}.skyfx svg{width:100%;height:100%;display:block}
 .frame[data-tod=dawn]{background:linear-gradient(170deg,#ffdcc0,#cdb8ea 75%)}.frame[data-tod=day]{background:linear-gradient(170deg,#fbf3cf,#bfe3ef 75%)}.frame[data-tod=dusk]{background:linear-gradient(170deg,#ffbf86,#7c5cae 75%)}.frame[data-tod=night]{background:linear-gradient(170deg,#0a0f2e,#2a2160 75%)}
 .skyfx .stars,.skyfx .moon,.skyfx .sun{opacity:0;transition:opacity 2s}[data-tod=night] .skyfx .stars,[data-tod=night] .skyfx .moon{opacity:1}[data-tod=dawn] .skyfx .stars,[data-tod=dusk] .skyfx .stars{opacity:.3}[data-tod=day] .skyfx .sun{opacity:1}[data-tod=dawn] .skyfx .sun,[data-tod=dusk] .skyfx .sun{opacity:.75}.frame[data-sky=dim] .skyfx .sun{opacity:.15}
@@ -502,7 +508,7 @@ const V={
   <div data-live="list"></div>
   <h3>成員名字</h3><div class="mem">${S.members.map((m,i)=>`<input data-mem="${i}" value="${esc(m)}" aria-label="成員 ${i+1} 名字">`).join('')}</div>`,
   live:{turn:()=>`<div class="turn">接下來輪到 <b>${esc(who(nextIdx()))}</b> 寫日記</div>`,
-   list:()=>`<h3>日記本（${S.diary.length} 篇）</h3>${S.diary.length?`<ul class="list">${S.diary.map(d=>`<li><div class="meta"><b>${esc(who(d.who))}</b><span>${esc(d.at)}</span>${del('diary',d)}</div><p>${esc(d.text)}</p>${pics(d.imgs)}</li>`).join('')}</ul>`:'<p class="empty">日記本還是空的，第一篇由你開始吧。</p>'}`}},
+   list:()=>`<div class="lhd"><h3>日記本（${S.diary.length} 篇）</h3><label>我是 <select id="meSel" class="who mini" aria-label="按愛心、留言的身分">${opts(meIdx)}</select></label></div>${S.diary.length?`<ul class="list">${S.diary.map(d=>`<li><div class="meta"><b>${esc(who(d.who))}</b><span>${esc(d.at)}</span>${del('diary',d)}</div><p>${esc(d.text)}</p>${pics(d.imgs)}${social(d)}</li>`).join('')}</ul>`:'<p class="empty">日記本還是空的，第一篇由你開始吧。</p>'}`}},
  tower:{t:'時光塔',s:'寫給一年後的彼此，到期才能打開',body:()=>{const nx=new Date(today());nx.setFullYear(nx.getFullYear()+1);return `
   <div class="tip">像 DNA 一樣把我們綁在一起的地方。今年聚會時寫下來，<b>明年聚會那天</b>才會解鎖。</div>
   <form id="fC"><div class="row"><div><label for="cWho">寫的人</label><select id="cWho" class="who">${opts(0)}</select></div><div><label for="cDate">開封日</label><input type="date" id="cDate" value="${esc(S.meet&&local(S.meet)>today()?S.meet:ymd(nx))}" required></div></div>
@@ -620,7 +626,9 @@ Object.assign(V,{
 paintTod();wishSky();
 let cur=null;
 function paint(){if(!cur)return;const v=V[cur];
+ const keep={},ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.keep;document.querySelectorAll('#shB [data-keep]').forEach(i=>keep[i.dataset.keep]=i.value);
  document.querySelectorAll('#shB [data-live]').forEach(el=>el.innerHTML=v.live[el.dataset.live]());
+ document.querySelectorAll('#shB [data-keep]').forEach(i=>{if(keep[i.dataset.keep])i.value=keep[i.dataset.keep];if(i.dataset.keep===fk){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}});
  document.querySelectorAll('#shB select.who option').forEach(o=>o.textContent=who(o.value));
  document.querySelectorAll('#shB [data-mem]').forEach(i=>{if(i!==document.activeElement)i.value=who(i.dataset.mem)});
  const m=$('#mDate');if(m&&m!==document.activeElement)m.value=S.meet;hydrate()}
@@ -669,7 +677,7 @@ $('#shB').addEventListener('change',e=>{const t=e.target,m=t.dataset.mem;
 /* ---------- 手機通知 ---------- */
 const pushLocal=()=>{try{const o=JSON.parse(localStorage.getItem('charb-push')||'{}');return {key:typeof o.key==='string'?o.key:'',off:Array.isArray(o.off)?o.off:[]}}catch(e){return {key:'',off:[]}}};
 const pushStore=o=>{try{localStorage.setItem('charb-push',JSON.stringify(o))}catch(e){}};
-const PTYPES=()=>({diary:'新日記',memory:'回憶金庫',pet:petName()+'的日記',meet:'聚會日期',letter:'信件與膠囊',star:'許願星'});
+const PTYPES=()=>({diary:'新日記',comment:'留言與愛心',memory:'回憶金庫',pet:petName()+'的日記',meet:'聚會日期',letter:'信件與膠囊',star:'許願星'});
 const pushOk=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
 function pushPanel(){const P=pushLocal(),ios=/iphone|ipad/i.test(navigator.userAgent);
  if(mode!=='firebase')return '<div class="tip">要先用 Google 登入、連上共享資料庫，才能開手機通知。</div>';
@@ -690,6 +698,28 @@ $('#shB').addEventListener('click',async e=>{const t=e.target;
 $('#shB').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ptype;if(!k)return;const P=pushLocal();P.off=e.target.checked?P.off.filter(x=>x!==k):[...new Set([...P.off,k])];pushStore(P);pushSync()});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const g=e.data&&e.data.go;if(g&&B[g])fly(g)});
 {const g=new URLSearchParams(location.search).get('go');if(g){try{history.replaceState(null,'',location.pathname)}catch(e){}if(B[g])setTimeout(()=>fly(g),1500)}}
+/* ---------- 日記愛心與留言 ---------- */
+const likesOf=d=>Object.entries(d&&d.likes&&typeof d.likes==='object'?d.likes:{}).filter(([k,v])=>/^[0-3]$/.test(k)&&v).map(([k])=>+k);
+const cmOf=d=>(d&&Array.isArray(d.comments)?d.comments:[]).filter(c=>c&&typeof c.text==='string'&&okId(c.id));
+const openC=new Set();
+function social(d){const L=likesOf(d),C=cmOf(d),me=L.includes(meIdx),op=openC.has(d.id),id=esc(d.id);
+ return `<div class="soc"><button class="lk${me?' on':''}" data-like="${id}" aria-pressed="${me}" aria-label="${me?'收回愛心':'按愛心'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4 12.6a4.9 4.9 0 0 1 8-5.6 4.9 4.9 0 0 1 8 5.6z"/></svg><span>${L.length||''}</span></button><button class="cmb${op?' on':''}" data-cm="${id}" aria-expanded="${op}" aria-label="留言（${C.length} 則）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z"/></svg><span>${C.length||''}</span></button>${L.length?`<small>${L.map(i=>esc(who(i))).join('、')} 按了愛心</small>`:''}</div>
+ ${op?`<div class="cms">${C.map(c=>`<div class="cmi"><p><b>${esc(who(c.who))}</b>${esc(c.text)}</p><span>${ago(num(c.ts))}${num(c.who)===meIdx?`<button class="del" data-cdel="${id}" data-cid="${esc(c.id)}">刪除</button>`:''}</span></div>`).join('')||'<p class="cnone">還沒有留言，說點什麼吧。</p>'}
+ <form class="cform" data-cform="${id}"><input data-keep="c-${id}" maxlength="300" placeholder="以「${esc(who(meIdx))}」的身分留言…" aria-label="留言內容" autocomplete="off"><button class="go">送出</button></form></div>`:C.length?`<button class="cmore" data-cm="${id}">查看全部 ${C.length} 則留言</button>`:''}`}
+async function likeDiary(id){const d=S.diary.find(x=>x.id===id);if(!d)return;const on=!likesOf(d).includes(meIdx);
+ if(be){try{await be.like(id,meIdx,on)}catch(e){fail(e)}return}
+ d.likes={...(d.likes||{})};if(on)d.likes[meIdx]=Date.now();else delete d.likes[meIdx];saveLocal();changed()}
+async function commentDiary(id,c,add){const d=S.diary.find(x=>x.id===id);if(!d)return false;
+ if(be){try{await be.comment(id,c,add);return true}catch(e){fail(e);return false}}
+ d.comments=add?[...cmOf(d),c].slice(-200):cmOf(d).filter(x=>x.id!==c.id);saveLocal();changed();return true}
+$('#shB').addEventListener('click',e=>{const t=e.target;
+ const lk=t.closest('[data-like]');if(lk){likeDiary(lk.dataset.like);lk.classList.toggle('on');return}
+ const cm=t.closest('[data-cm]');if(cm){const id=cm.dataset.cm;if(openC.has(id))openC.delete(id);else openC.add(id);paint();if(openC.has(id)){const i=document.querySelector(`[data-cform="${CSS.escape(id)}"] input`);if(i&&!cm.classList.contains('cmb'))i.focus()}return}
+ const cd=t.closest('[data-cdel]');if(cd){if(!confirmDel(cd))return;const d=S.diary.find(x=>x.id===cd.dataset.cdel),c=cmOf(d).find(x=>x.id===cd.dataset.cid);if(c)commentDiary(d.id,c,false);return}});
+$('#shB').addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.cform)return;e.preventDefault();e.stopImmediatePropagation();
+ const i=f.querySelector('input'),t=i.value.trim();if(!t)return;const btn=f.querySelector('.go');btn.disabled=true;
+ const ok=await commentDiary(f.dataset.cform,{id:uid(),who:meIdx,text:t.slice(0,300),ts:Date.now()},true);btn.disabled=false;
+ if(ok){const k=i.dataset.keep;const n=document.querySelector(`[data-keep="${CSS.escape(k)}"]`);if(n){n.value='';n.focus()}}},true);
 const showLb=src=>{$('#lbImg').src=src;$('#lb').hidden=false};
 $('#lb').onclick=()=>{$('#lb').hidden=true;$('#lbImg').removeAttribute('src')};
 $('#popX').onclick=()=>{$('#pop').hidden=true};$('#popGo').onclick=()=>{$('#pop').hidden=true;fly('bank')};
@@ -1355,7 +1385,9 @@ async function startClaude(){let d=null;try{d=await window.claude.use('db')}catc
  if(!d)return false;db=d;mode='shared';S=fresh();changed();sync('連線中…','#f2b632');const {ok,err}=ok0();
  petReady=false;be={pet:b=>db.doc('config/pet').set(b),add:(k,o)=>db.collection(k).add(o),del:(k,id)=>db.collection(k).doc(id).delete(),cfg:b=>db.doc('config/main').set(b),
   putImg:async d=>{const r=db.collection('photos').doc();await r.set({data:d});return r.id},getImg:async id=>{const x=await db.doc('photos/'+id).get();return x.exists?x.data().data:null},
-  delImg:id=>db.doc('photos/'+id).delete(),vote:(id,i,v)=>db.doc('dates/'+id).update({votes:{[i]:v}}),sky:b=>db.doc('config/sky').set(b)};
+  delImg:id=>db.doc('photos/'+id).delete(),vote:(id,i,v)=>db.doc('dates/'+id).update({votes:{[i]:v}}),sky:b=>db.doc('config/sky').set(b),
+  like:(id,i,on)=>{const d=S.diary.find(x=>x.id===id)||{},l={...(d.likes||{})};if(on)l[i]=Date.now();else delete l[i];return db.collection('diary').doc(id).update({likes:l,cts:Date.now()})},
+  comment:(id,c,add)=>{const d=S.diary.find(x=>x.id===id),a=cmOf(d);return db.collection('diary').doc(id).update({comments:add?[...a,c].slice(-200):a.filter(x=>x.id!==c.id),cts:Date.now()})}};
  db.doc('config/main').onSnapshot(s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err);
  db.doc('config/pet').onSnapshot(s=>onPet(s.data(),s.metadata.fromCache),err);
  db.doc('config/sky').onSnapshot(s=>{S.sky=cleanSky(s.data());changed()},()=>{});
@@ -1392,6 +1424,8 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
    cfg:b=>F.setDoc(F.doc(fs,'config','main'),b),
    putImg:async d=>{const r=F.doc(F.collection(fs,'photos'));await F.setDoc(r,{data:d});return r.id},getImg:async id=>{const x=await F.getDoc(F.doc(fs,'photos',id));return x.exists()?x.data().data:null},
    delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v}),sky:b=>F.setDoc(F.doc(fs,'config','sky'),b),
+   like:(id,i,on)=>F.updateDoc(F.doc(fs,'diary',id),{['likes.'+i]:on?Date.now():F.deleteField(),cts:Date.now()}),
+   comment:(id,c,add)=>F.updateDoc(F.doc(fs,'diary',id),{comments:add?F.arrayUnion(c):F.arrayRemove(c),cts:Date.now()}),
    push:{on:async off=>{const M=await import(B+'firebase-messaging.js');if(!(await M.isSupported()))throw new Error('unsupported');
      const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('App 的背景程式還沒準備好，重新整理後再試一次')),8000))]),t=await M.getToken(M.getMessaging(app),{vapidKey:window.CHARB_VAPID,serviceWorkerRegistration:reg});if(!t)throw new Error('no-token');
      const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);

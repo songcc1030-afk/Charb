@@ -9,7 +9,7 @@ const stageOf = lv => STAGES.filter(s => s[0] <= lv).pop()[1];
 const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s; };
 const tpeDate = t => new Date(t + 8 * 36e5).toISOString().slice(0, 10); // 台灣日期
 const tpeHour = t => new Date(t + 8 * 36e5).getUTCHours();
-export const TYPES = { diary: '新日記', memory: '回憶金庫', pet: '小魔女', meet: '聚會', letter: '信件與膠囊', star: '許願星' };
+export const TYPES = { diary: '新日記', comment: '留言與愛心', memory: '回憶金庫', pet: '小魔女', meet: '聚會', letter: '信件與膠囊', star: '許願星' };
 
 // 純函式：給資料與上次狀態，回傳要送的通知與新狀態（方便測試）
 export function collect(d, st, now) {
@@ -25,6 +25,16 @@ export function collect(d, st, now) {
 
   for (const x of d.diary || []) if (isNew('d' + x.id, x.ts)) { mark('d' + x.id, x.ts);
     add({ type: 'diary', who: x.who, title: `📔 ${who(x.who)}寫了新日記`, body: cut(x.text, 70) || '（只有照片）', go: 'tree' }); }
+  // 日記的留言與愛心
+  for (const x of d.diary || []) {
+    const cs = Array.isArray(x.comments) ? x.comments : [];
+    for (const c of cs) if (c && c.id && isNew('dc' + c.id, c.ts)) { mark('dc' + c.id, c.ts);
+      add({ type: 'comment', who: c.who, to: +x.who, title: `💬 ${who(c.who)}在你的日記留言`, body: cut(c.text, 70), go: 'tree' });
+      const others = [...new Set(cs.map(o => +o.who))].filter(i => i !== +c.who && i !== +x.who);
+      if (others.length) add({ type: 'comment', who: c.who, toAll: others, title: `💬 ${who(c.who)}也在${who(x.who)}的日記留言`, body: cut(c.text, 70), go: 'tree' }); }
+    for (const [i, ts] of Object.entries(x.likes && typeof x.likes === 'object' ? x.likes : {})) if (+ts && isNew('dl' + x.id + ':' + i, ts)) { mark('dl' + x.id + ':' + i, ts);
+      add({ type: 'comment', who: +i, to: +x.who, title: `❤️ ${who(i)}對你的日記按了愛心`, body: cut(x.text, 50) || '（照片日記）', go: 'tree' }); }
+  }
   for (const x of d.memories || []) if (isNew('m' + x.id, x.ts)) { mark('m' + x.id, x.ts);
     add({ type: 'memory', who: x.who, title: `🏛️ 回憶金庫多了一個${x.kind === '成果' ? '成果' : '回憶'}`, body: `${who(x.who)}收藏了「${cut(x.title, 40)}」`, go: 'bank' }); }
   for (const x of d.dates || []) if (isNew('v' + x.id, x.ts)) { mark('v' + x.id, x.ts);
@@ -64,7 +74,7 @@ export function route(events, tokens) {
   for (const [key, tk] of Object.entries(tokens || {})) {
     if (!tk || typeof tk.t !== 'string') continue;
     const off = Array.isArray(tk.off) ? tk.off : [];
-    const mine = events.filter(e => !off.includes(e.type) && (e.who === undefined || +e.who !== +tk.who) && (e.to === undefined || +e.to === +tk.who));
+    const mine = events.filter(e => !off.includes(e.type) && (e.who === undefined || +e.who !== +tk.who) && (e.to === undefined || +e.to === +tk.who) && (e.toAll === undefined || e.toAll.includes(+tk.who)));
     mine.slice(0, 4).forEach((e, i) => out.push({ key, token: tk.t, e, i }));
     if (mine.length > 4) out.push({ key, token: tk.t, e: { title: '✨ CharB本島還有更多新鮮事', body: `另外還有 ${mine.length - 4} 件，打開看看吧`, go: '' } });
   }
@@ -81,7 +91,7 @@ async function main() {
   const doc = async p => (await db.doc(p).get()).data() || {};
   const caps = (await db.collection('capsules').get()).docs.map(x => ({ ...x.data(), id: x.id }));
   const [main, pet, sky, push, st] = await Promise.all([doc('config/main'), doc('config/pet'), doc('config/sky'), doc('config/push'), doc('config/notify')]);
-  const d = { main, pet, sky: sky.stars || [], diary: await col('diary'), memories: await col('memories'), dates: await col('dates'), capsules: caps };
+  const d = { main, pet, sky: sky.stars || [], diary: await (async () => { const a = await col('diary'), b = (await db.collection('diary').where('cts', '>', now - 3 * 864e5).get()).docs.map(x => ({ ...x.data(), id: x.id })); const m = new Map(); [...a, ...b].forEach(x => m.set(x.id, x)); return [...m.values()]; })(), memories: await col('memories'), dates: await col('dates'), capsules: caps };
   let { events, state } = collect(d, st.last ? st : null, now);
   if (process.env.NOTIFY_TEST === 'true') events = [{ type: 'test', title: '🔔 CharB本島通知測試', body: '收到這則，代表通知設定成功了！', go: '' }, ...events];
   const sends = route(events, push.tokens);

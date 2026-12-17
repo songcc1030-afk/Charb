@@ -135,7 +135,7 @@ input[type=file]{padding:8px;font-size:14px}
 #gc{display:block;margin:12px auto 0;border-radius:18px;touch-action:none;cursor:grab}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px auto 0;max-width:440px}.card{aspect-ratio:3/4;border:0;border-radius:12px;padding:0;cursor:pointer;background:linear-gradient(160deg,#6b3fc9,#2a2350);position:relative;overflow:hidden}
 .card .bk{position:absolute;inset:0;display:grid;place-items:center}.card .bk svg{width:44%}.card .fc{position:absolute;inset:0;display:none;place-items:center;background:light-dark(#fff8ec,#3a3060)}.card .fc svg{width:66%}.card .fc img{width:100%;height:100%;object-fit:cover}
-.card.up .fc,.card.ok .fc{display:grid}.card.up .bk,.card.ok .bk{display:none}.card.ok{box-shadow:0 0 0 3px #f2b632}
+.card .fc .an{width:100%;height:100%;display:block}.card.up .fc,.card.ok .fc{display:grid}.card.up .bk,.card.ok .bk{display:none}.card.ok{box-shadow:0 0 0 3px #f2b632}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.gcard{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:none;color:var(--ink);padding:10px;cursor:pointer;font:14px/1.45 "Noto Sans TC"}.gcard b{font-size:17px}.gcard small{color:var(--soft)}
 .holes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:420px;margin:14px auto 0;padding:14px;border-radius:20px;background:#7fb35a}.hole{aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}.hole svg{width:100%;height:100%;display:block}.hole.up .pop{animation:popup .18s ease-out}@keyframes popup{from{transform:translateY(30px)}to{transform:none}}
 .guess{max-width:480px;margin:14px auto 0}.gtext{margin:8px 0;padding:16px 18px;border-radius:16px;background:light-dark(#fffaf0,#221d3a);border:1.5px dashed var(--line);font-size:19px;line-height:1.7}.gopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gopts .go{margin:0;min-height:52px;font-size:17px}.gopts .right{background:#5fa86a;color:#fff;opacity:1}.gopts .wrong{background:#e2534d;color:#fff;opacity:1}.gfb{margin-top:12px;font-size:16px;line-height:1.6}.gfb .go{margin-top:8px}
@@ -907,7 +907,7 @@ $('#home').addEventListener('change',e=>{const t=e.target;
 $('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}paintHome()});
 setInterval(()=>{if(homeOn){talkI++;$('#petSay').textContent=petLine(petNow())}},9000);setInterval(()=>{if(homeOn){loadWx();paintHome()}},60000);
 /* ---------- 小遊戲 ---------- */
-const GN={catch:'接星星',whack:'打地鼠',guess:'猜猜誰寫的',match:'魔法翻牌'},GD={catch:'拖著她左右飛，接住星星和糖果，小心雷雲！30 秒。',whack:'她會從洞裡冒出來，30 秒內戳越多越好。金色的 +3，雷雲不要戳！',guess:'她念一段樹屋日記，猜猜是誰寫的。共 5 題。',match:'翻開兩張一樣的牌，牌面藏著大家金庫裡的照片。'};
+const GN={catch:'接星星',whack:'打地鼠',guess:'猜猜誰寫的',match:'魔法翻牌'},GD={catch:'拖著她左右飛，接住星星和糖果，小心雷雲！30 秒。',whack:'她會從洞裡冒出來，30 秒內戳越多越好。金色的 +3，雷雲不要戳！',guess:'她念一段樹屋日記，猜猜是誰寫的。共 5 題。',match:'翻開兩張一樣的動物牌。小雞、狐狸、小鹿、貓咪、兔子、貓頭鷹，每隻有 4 種表情，要看仔細喔！'};
 let GM=null;
 function startGame(kind){if(!GN[kind])return;if(!sleepGate())return;
  if(Date.now()<angryUntil){shake();toast('她還在生氣，不想跟你玩');return}
@@ -964,11 +964,57 @@ const mLvOf=id=>MLV.find(l=>l[0]===id)||MLV[0];
 const mDim=l=>`${Math.min(l[1],l[2])}×${Math.max(l[1],l[2])}`,mLabel=l=>`${mDim(l)} ${l[3]}`;
 const mKey=id=>id==='s'?'match':'match_'+id;
 let mLv=(()=>{try{return mLvOf(localStorage.getItem('charb-mlv'))[0]}catch(e){return 's'}})();
-function startMatch(){const L=mLvOf(mLv),pairs=L[1]*L[2]/2,ph=S.memories.filter(m=>m.img).slice(0,Math.floor(pairs/2)).map(m=>({id:'p'+m.img,html:`<img data-img="${esc(m.img)}" alt="${esc(m.title)}">`}));
- const ic=[...FOOD.map(f=>({id:f[0],html:`<svg viewBox="0 0 40 40" aria-hidden="true">${f[3]}</svg>`})),...Object.keys(ICON).map(k=>({id:k,html:`<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k].replace('light-dark(#fff8ec,#3a3060)','#fff8ec')}</svg>`}))].sort(()=>Math.random()-.5);
- const faces=[...ph,...ic].slice(0,pairs),deck=[...faces,...faces].map((f,i)=>({...f,u:i})).sort(()=>Math.random()-.5);
+/* ---------- 翻牌的動物牌面：6 種動物 × 4 種表情動作 ---------- */
+const lpHead=(cx,cy,r,c)=>{const P=[...Array(8)].map((_,k)=>{const a=(k*45+22.5)*Math.PI/180;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r*.9]}),f=p=>p.map(q=>q.map(n=>(+n).toFixed(1)).join(',')).join(' '),C=[cx,cy-2];
+ return `<polygon points="${f(P)}" fill="${c[0]}"/><polygon points="${f([P[4],P[5],P[6],C])}" fill="${c[1]}"/><polygon points="${f([P[7],P[0],P[1],C])}" fill="${c[2]}"/><polygon points="${f([P[2],P[3],C])}" fill="${c[3]}"/>`};
+const mir=(pts)=>pts.split(' ').map(p=>{const [x,y]=p.split(',');return `${90-x},${y}`}).join(' ');
+const TWO=(pts,fill)=>`<polygon points="${pts}" fill="${fill}"/><polygon points="${mir(pts)}" fill="${fill}"/>`;
+const AN={
+ chick:{name:'小雞',bg:'#fff1c4',c:['#f6b636','#fbd36a','#e39a22','#f0a92c'],
+  back:()=>`<polygon points="37,40 41,20 47,37" fill="#e8743b"/><polygon points="44,37 52,17 54,38" fill="#f2914a"/><polygon points="50,38 60,24 58,40" fill="#e8743b"/>`,
+  face:()=>`<polygon points="38,70 45,66 52,70 45,76" fill="#f27a3a"/><polygon points="38,70 45,66 52,70" fill="#f5a05a"/>`,beak:1,
+  prop:()=>`<g transform="rotate(-12 72 92)"><rect x="64" y="80" width="15" height="24" rx="5" fill="#fff" stroke="#cfe6f0" stroke-width="1.5"/><rect x="66.5" y="73" width="10" height="8" rx="2.5" fill="#9fd8ff"/><rect x="64" y="90" width="15" height="5" fill="#9fd8ff"/></g><ellipse cx="66" cy="90" rx="7" ry="5" fill="#f0a92c"/>`},
+ fox:{name:'狐狸',bg:'#ffe1cf',c:['#e8743b','#f39a62','#c95a28','#db6a32'],
+  back:()=>TWO('17,52 22,20 40,38','#e8743b')+TWO('22,46 24,29 33,37','#fbe3d0')+TWO('20,32 22,20 28,27','#3a2a2a'),
+  face:()=>`<polygon points="22,66 45,94 68,66 45,72" fill="#fbf4ec"/><polygon points="41,73 49,73 45,78" fill="#2b2540"/>`,
+  prop:()=>`<rect x="58" y="86" width="24" height="18" rx="3" fill="#5b7fd0"/><path d="M64 86v-5h12v5" stroke="#34497a" stroke-width="2.5" fill="none"/><rect x="58" y="93" width="24" height="3" fill="#34497a"/><circle cx="76" cy="99" r="3" fill="#f2d36b"/><circle cx="64" cy="100" r="2.5" fill="#e2534d"/><ellipse cx="58" cy="92" rx="6" ry="5" fill="#db6a32"/>`},
+ deer:{name:'小鹿',bg:'#f2e4d2',c:['#b07a4f','#c99566','#91603a','#a36d44'],
+  back:()=>`<g stroke="#7a4f2c" stroke-width="4" stroke-linecap="round" fill="none"><path d="M30 42L22 20M24 27L13 21M26 34L15 34"/><path d="M60 42L68 20M66 27L77 21M64 34L75 34"/></g>`+TWO('12,56 26,50 22,62','#c99566'),
+  face:()=>`<ellipse cx="45" cy="77" rx="13" ry="8" fill="#ecd2b2"/><ellipse cx="45" cy="74" rx="5" ry="3.6" fill="#d9473f"/><circle cx="45" cy="94" r="5.5" fill="#f2c230"/><path d="M41 95h8" stroke="#b8902e" stroke-width="1.5"/>`,
+  prop:()=>`<path d="M70 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2c230"/><path d="M20 84l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#f2c230"/><ellipse cx="45" cy="94" rx="10" ry="3" fill="none" stroke="#e2534d" stroke-width="2"/>`},
+ cat:{name:'貓咪',bg:'#dde5f7',c:['#1f2742','#2f3a5e','#141a30','#252f50'],
+  back:()=>TWO('18,50 22,24 40,40','#1f2742')+TWO('23,45 25,31 34,40','#f4b6c2'),
+  face:()=>`<polygon points="24,70 45,94 66,70 45,74" fill="#eef0f6"/><polygon points="41,73 49,73 45,77" fill="#f4a0b0"/>`,disc:'#fff',
+  prop:()=>`<path d="M36 34l3-18h12l3 18z" fill="#e9d3b0" stroke="#c9a679" stroke-width="1.2"/><path d="M47 16l6-12" stroke="#7ed0b0" stroke-width="3" stroke-linecap="round"/>${[[40,30],[45,32],[50,29],[43,26],[48,24]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#4a2c1e"/>`).join('')}<rect x="36" y="16" width="18" height="3" rx="1.5" fill="#c9a679"/>`},
+ rabbit:{name:'兔子',bg:'#e3f3da',c:['#f6f3ee','#ffffff','#dcd6cc','#ebe6dd'],
+  back:()=>`<ellipse cx="33" cy="26" rx="8" ry="20" fill="#f6f3ee" transform="rotate(-12 33 26)"/><ellipse cx="33" cy="28" rx="3.6" ry="13" fill="#f6c6cf" transform="rotate(-12 33 28)"/><ellipse cx="57" cy="26" rx="8" ry="20" fill="#ebe6dd" transform="rotate(12 57 26)"/><ellipse cx="57" cy="28" rx="3.6" ry="13" fill="#f6c6cf" transform="rotate(12 57 28)"/><polygon points="45,30 52,40 46,40 50,48 39,37 45,37 41,30" fill="#f2d36b"/>`,
+  face:()=>`<path d="M42 73h6l-3 3z" fill="#f4a0b0"/>`,
+  prop:()=>`<g transform="translate(45 95)">${[0,90,180,270].map(a=>`<ellipse cx="0" cy="-5" rx="4.2" ry="5.5" fill="#3fa65a" transform="rotate(${a})"/>`).join('')}<circle r="2" fill="#2f8a48"/><path d="M0 2l3 8" stroke="#2f8a48" stroke-width="1.8"/></g>`},
+ owl:{name:'貓頭鷹',bg:'#f7dcd2',c:['#b5482f','#cf6446','#933723','#a8402a'],
+  back:()=>TWO('20,46 22,24 36,38','#933723'),
+  face:()=>`<polygon points="17,44 73,44 71,50 19,50" fill="#2b2540"/><polygon points="40,70 50,70 45,78" fill="#f2b632"/>`,disc:'#f3ead8',beak:1,eyeY:62,
+  prop:()=>`<path d="M74 108L62 40" stroke="#a37b52" stroke-width="4" stroke-linecap="round"/><path d="M62 40c-6-6-2-14 6-12c6 2 4 10-2 10" stroke="#a37b52" stroke-width="3.5" fill="none"/><ellipse cx="69" cy="80" rx="6" ry="5" fill="#a8402a"/><circle cx="64" cy="32" r="3" fill="#6fc4ef"/>`}};
+const AKEYS=Object.keys(AN),AVAR=['sig','love','cry','sleep'];
+function animalSVG(k,v){const a=AN[k],ey=a.eyeY||63,E=[[34,ey],[56,ey]],ink='#1b1726';
+ const disc=a.disc?E.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9.5" fill="${a.disc}"/>`).join(''):'';
+ const eyes=v==='love'?E.map(([x,y])=>`<path d="M${x-4.5} ${y+1.5}Q${x} ${y-5} ${x+4.5} ${y+1.5}" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join('')
+  :v==='sleep'?E.map(([x,y])=>`<path d="M${x-4.5} ${y}Q${x} ${y+4.5} ${x+4.5} ${y}" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')
+  :E.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${v==='cry'?5:4.4}" fill="${ink}"/><circle cx="${x-1.5}" cy="${y-1.7}" r="${v==='cry'?2.2:1.6}" fill="#fff"/>${v==='cry'?`<circle cx="${x+1.6}" cy="${y+1.8}" r="1" fill="#fff"/>`:''}`).join('');
+ const mx=45,my=a.beak?80:83;
+ const mouth=a.beak?(v==='love'?`<path d="M41 78q4 5 8 0" fill="#f27a9c"/>`:v==='sleep'?`<circle cx="52" cy="76" r="3.5" fill="none" stroke="#9fd8ff" stroke-width="1.4"/>`:'')
+  :v==='love'?`<path d="M${mx-4.5} ${my-1}h9a4.5 4.5 0 0 1-9 0z" fill="#d9475f"/>`:v==='cry'?`<path d="M${mx-5} ${my+1}q2.5-3 5 0q2.5 3 5 0" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+  :v==='sleep'?`<ellipse cx="${mx}" cy="${my}" rx="2.2" ry="1.8" fill="${ink}"/><circle cx="${mx+7}" cy="${my-6}" r="3.5" fill="none" stroke="#9fd8ff" stroke-width="1.4"/>`:`<path d="M${mx-4} ${my-1}q2 3 4 0q2 3 4 0" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+ const blush=`<ellipse cx="22" cy="74" rx="${v==='love'?6:5}" ry="3.2" fill="#f27a9c" opacity="${v==='love'?.8:.5}"/><ellipse cx="68" cy="74" rx="${v==='love'?6:5}" ry="3.2" fill="#f27a9c" opacity="${v==='love'?.8:.5}"/>`;
+ const extra=v==='sig'?a.prop():v==='love'?`<circle cx="35" cy="100" r="6" fill="${a.c[3]}"/><circle cx="55" cy="100" r="6" fill="${a.c[3]}"/><path d="M45 110l-11-11a6.5 6.5 0 0 1 11-7a6.5 6.5 0 0 1 11 7z" fill="#e2457a"/><path d="M41 96a3 3 0 0 1 3-2" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M72 26l-5-5a3 3 0 0 1 5-3a3 3 0 0 1 5 3z" fill="#f27a9c"/>`
+  :v==='cry'?`${E.map(([x,y])=>`<path d="M${x} ${y+6}c-3 6-3 11 0 12c3-1 3-6 0-12z" fill="#6fc4ef"/>`).join('')}<g transform="rotate(-28 24 44)"><rect x="12" y="40" width="24" height="9" rx="4.5" fill="#f6e3c4" stroke="#d9bf95" stroke-width="1"/><rect x="20" y="40" width="8" height="9" fill="#ecd3ab"/></g><path d="M68 40l6-6M70 46l8-2" stroke="#6fc4ef" stroke-width="2" stroke-linecap="round"/>`
+  :`<ellipse cx="45" cy="95" rx="39" ry="13" fill="#fff" stroke="#e6dcef" stroke-width="1.5"/><path d="M14 92q31 8 62 0" stroke="#efe8f7" stroke-width="2" fill="none"/><text x="66" y="34" font-size="13" font-weight="900" fill="#8a7fd0" font-family="Baloo 2,sans-serif">Z</text><text x="76" y="24" font-size="9" font-weight="900" fill="#8a7fd0" font-family="Baloo 2,sans-serif">z</text>`;
+ const under=v==='sleep'?`<ellipse cx="45" cy="95" rx="39" ry="13" fill="#fff" stroke="#e6dcef" stroke-width="1.5"/><path d="M14 92q31 8 62 0" stroke="#efe8f7" stroke-width="2" fill="none"/>`:'';
+ return `<svg class="an" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" fill="${a.bg}"/>${[[10,12],[80,108],[12,100],[82,16]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#fff" opacity=".7"/>`).join('')}${under}${a.back()}${lpHead(45,64,28,a.c)}${disc}${a.face()}${eyes}${mouth}${blush}${v==='sleep'?extra.replace(under,''):extra}</svg>`}
+function startMatch(){const L=mLvOf(mLv),pairs=L[1]*L[2]/2;
+ const ic=AKEYS.flatMap(k=>AVAR.map(v=>({id:k+'-'+v,html:animalSVG(k,v)}))).sort(()=>Math.random()-.5);
+ const faces=ic.slice(0,pairs),deck=[...faces,...faces].map((f,i)=>({...f,u:i})).sort(()=>Math.random()-.5);
  const g=GM={kind:'match',run:true,deck,open:[],ok:0,moves:0,lock:false,pairs,lv:L};$('#gT').textContent=`魔法翻牌・${mLabel(L)}`;
- $('#gBox').innerHTML=`<div class="cards" style="grid-template-columns:repeat(${L[1]},minmax(0,1fr));gap:${L[1]>4?5:8}px;max-width:${L[1]>4?480:440}px">${deck.map((d,i)=>`<button class="card" data-card="${i}" aria-label="第 ${i+1} 張牌"><span class="bk"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.5 12.5L37 20l-12.5 4.5L20 37l-4.5-12.5L3 20l12.5-4.5z" fill="#f2d36b"/><circle cx="20" cy="20" r="3" fill="#6b3fc9"/></svg></span><span class="fc">${d.html}</span></button>`).join('')}</div><p class="psm" style="justify-content:center">翻開兩張一樣的牌。越少次翻完分數越高。</p>`;
+ $('#gBox').innerHTML=`<div class="cards" style="grid-template-columns:repeat(${L[1]},minmax(0,1fr));gap:${L[1]>4?5:8}px;max-width:${L[1]>4?480:440}px">${deck.map((d,i)=>`<button class="card" data-card="${i}" aria-label="第 ${i+1} 張牌"><span class="bk"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.5 12.5L37 20l-12.5 4.5L20 37l-4.5-12.5L3 20l12.5-4.5z" fill="#f2d36b"/><circle cx="20" cy="20" r="3" fill="#6b3fc9"/></svg></span><span class="fc">${d.html}</span></button>`).join('')}</div><p class="psm" style="justify-content:center">同一隻動物、同一個表情才算一對。越少次翻完分數越高。</p>`;
  hydrate();$('#gS').textContent=`翻了 0 次・配對 0/${pairs}`}
 function flipCard(i){const g=GM;if(!g||g.kind!=='match'||!g.run||g.lock)return;const el=document.querySelector(`[data-card="${i}"]`);if(!el||el.classList.contains('up')||el.classList.contains('ok'))return;
  el.classList.add('up');g.open.push(i);if(g.open.length<2)return;g.moves++;const [a,b]=g.open;g.open=[];

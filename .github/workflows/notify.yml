@@ -1,0 +1,35 @@
+# CharB本島 手機通知：每 10 分鐘檢查一次有沒有新內容，有就推播。
+# 需要在 repo 的 Settings → Secrets and variables → Actions 新增 FIREBASE_SERVICE_ACCOUNT。
+name: 手機通知
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: '順便送一則測試通知給所有開了通知的手機'
+        type: boolean
+        default: true
+concurrency:
+  group: notify
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 安裝 firebase-admin
+        working-directory: tools
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: 檢查並推播
+        working-directory: tools
+        run: node notify.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          NOTIFY_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}

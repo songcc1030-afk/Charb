@@ -54,6 +54,7 @@ body{margin:0;background:var(--out);color:var(--ink);font:16px/1.55 "Noto Sans T
 .cdesc{font-size:14px;color:var(--soft);margin:4px 2px 10px}.wishbox{border:2px solid;border-radius:14px;padding:10px 14px;margin:4px 0 10px}.wishbox p{margin:4px 0;font-size:17px}.wishbox small{color:var(--soft)}
 .stamps{display:flex;gap:10px;margin:4px 0 6px}.stp{cursor:pointer;position:relative}.stp input{position:absolute;opacity:0}.stp .stamp{width:44px;height:52px;display:block;border-radius:4px;transition:transform .15s}.stp input:checked+.stamp{transform:rotate(-6deg) scale(1.08);outline:3px solid var(--acc);outline-offset:2px}.stp input:focus-visible+.stamp{outline:3px solid var(--acc)}
 .list li.letter{position:relative;padding-right:60px;background:light-dark(#fffaf0,#221d3a)}.letter .stamp{position:absolute;right:10px;top:10px;width:36px;height:42px;transform:rotate(4deg)}.letter.fresh{border-color:#e2534d}.letter .go{margin-top:8px}.seal{color:var(--soft);font-size:14px}
+.ptypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin:10px 2px}.ptypes label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}.ptypes input{width:20px;height:20px;accent-color:var(--acc)}
 .skyfx{position:absolute;inset:0;pointer-events:none}.skyfx svg{width:100%;height:100%;display:block}
 .frame[data-tod=dawn]{background:linear-gradient(170deg,#ffdcc0,#cdb8ea 75%)}.frame[data-tod=day]{background:linear-gradient(170deg,#fbf3cf,#bfe3ef 75%)}.frame[data-tod=dusk]{background:linear-gradient(170deg,#ffbf86,#7c5cae 75%)}.frame[data-tod=night]{background:linear-gradient(170deg,#0a0f2e,#2a2160 75%)}
 .skyfx .stars,.skyfx .moon,.skyfx .sun{opacity:0;transition:opacity 2s}[data-tod=night] .skyfx .stars,[data-tod=night] .skyfx .moon{opacity:1}[data-tod=dawn] .skyfx .stars,[data-tod=dusk] .skyfx .stars{opacity:.3}[data-tod=day] .skyfx .sun{opacity:1}[data-tod=dawn] .skyfx .sun,[data-tod=dusk] .skyfx .sun{opacity:.75}.frame[data-sky=dim] .skyfx .sun{opacity:.15}
@@ -540,8 +541,10 @@ const V={
   <svg viewBox="0 0 200 220" style="width:160px;display:block;margin:0 auto" aria-hidden="true"><use href="#witch"/></svg>
   <div class="tip">原本那隻水藍色小鳥，換上了<b>黑魔女的尖帽、斗篷和紫色領結</b>。頭上的 DNA 小芽還在，從帽尖長出來。點地圖上的建築，她會飛過去幫你開門。</div>
   <h3>資料存在哪裡</h3><div class="tip" data-live="where"></div>
+  <h3>手機通知</h3><div data-live="push"></div>
   <h3>安裝到手機</h3><div data-live="inst"></div>`,
   live:{where:()=>mode==='firebase'?`存在你們自己的 <b>Firebase</b> 資料庫，只有名單上的四個 Google 帳號能讀寫。時光膠囊的內容在開封日前，連成員也讀不到。<br>目前登入：${esc(fbUser)}<br><button class="go alt" id="logout">登出</button>`:mode==='shared'?'日記、膠囊、帳本都存在這個頁面的<b>共享資料庫</b>，被島主邀請的成員打開就看得到彼此寫的東西。要能寫入，島主需要在分享選單把對方設為「編輯者」。':'現在是<b>本機模式</b>：資料只存在這台裝置的瀏覽器裡。',
+   push:()=>pushPanel(),
    inst:()=>standalone?'<div class="tip">已經是 App 模式了。</div>':instEvt?'<button class="go" id="install">安裝 CharB本島</button>':/iphone|ipad/i.test(navigator.userAgent)?'<div class="tip">iPhone：用 <b>Safari</b> 打開這個網址，按下方的「分享」，再選「<b>加入主畫面</b>」。</div>':'<div class="tip">Android：用 <b>Chrome</b> 打開，按右上角「⋮」選「<b>安裝應用程式</b>」或「加到主畫面」。</div>'}}
 };
 /* ---------- 星空觀測台・郵局燈塔 ---------- */
@@ -661,8 +664,32 @@ $('#shB').addEventListener('keydown',e=>{const st=e.target.closest&&e.target.clo
 const confirmDel=b=>{if(b.dataset.armed){return true}b.dataset.armed='1';b.textContent='再按一次刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='刪除'}},3000);return false};
 $('#shB').addEventListener('change',e=>{const t=e.target,m=t.dataset.mem;
  if(m!==undefined){S.members[+m]=t.value.trim()||`成員 ${'ABCD'[+m]}`;saveCfg()}
- if(t.id==='meSel'){meIdx=+t.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(e){}changed()}
+ if(t.id==='meSel'){meIdx=+t.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(e){}changed();pushSync()}
  if(t.type==='file'){const pv=t.closest('form').querySelector('.thumbs');pv.innerHTML='';[...t.files].slice(0,t.multiple?4:1).forEach(f=>{const i=document.createElement('img');i.alt='';i.src=URL.createObjectURL(f);pv.append(i)});if(t.multiple&&t.files.length>4)toast('最多 4 張，只會放前 4 張')}});
+/* ---------- 手機通知 ---------- */
+const pushLocal=()=>{try{const o=JSON.parse(localStorage.getItem('charb-push')||'{}');return {key:typeof o.key==='string'?o.key:'',off:Array.isArray(o.off)?o.off:[]}}catch(e){return {key:'',off:[]}}};
+const pushStore=o=>{try{localStorage.setItem('charb-push',JSON.stringify(o))}catch(e){}};
+const PTYPES=()=>({diary:'新日記',memory:'回憶金庫',pet:petName()+'的日記',meet:'聚會日期',letter:'信件與膠囊',star:'許願星'});
+const pushOk=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+function pushPanel(){const P=pushLocal(),ios=/iphone|ipad/i.test(navigator.userAgent);
+ if(mode!=='firebase')return '<div class="tip">要先用 Google 登入、連上共享資料庫，才能開手機通知。</div>';
+ if(!window.CHARB_VAPID)return '<div class="tip">島主還沒完成通知設定（缺 Web Push 金鑰）。</div>';
+ if(!pushOk())return ios&&!standalone?'<div class="tip">iPhone 要先用 <b>Safari</b> 把 CharB本島「<b>加入主畫面</b>」，再從主畫面的圖示打開，才能開通知（需要 iOS 16.4 以上）。</div>':'<div class="tip">這個瀏覽器不支援通知。Android 請用 Chrome，iPhone 請用加入主畫面的 App。</div>';
+ if(Notification.permission==='denied')return '<div class="tip">通知被手機封鎖了。請到手機的「設定 → 通知」把 CharB本島（或瀏覽器）打開，再回來按一次。</div>';
+ return `${P.key?`<div class="turn">🔔 這支手機的通知開著，身分是「<b>${esc(who(meIdx))}</b>」（換身分會自動跟著改）</div>`:`<div class="tip">開了之後，有人寫新日記、收藏回憶、寄信給你、${esc(petName())}的日記更新……手機都會跳出通知。自己做的事不會通知自己。</div>`}
+ <div class="ptypes">${Object.entries(PTYPES()).map(([k,n])=>`<label><input type="checkbox" data-ptype="${k}"${P.off.includes(k)?'':' checked'}> ${esc(n)}</label>`).join('')}</div>
+ <div class="row">${P.key?'<button class="go alt" id="pushTest">試一則本機通知</button><button class="go alt" id="pushOff">關閉通知</button>':'<button class="go" id="pushOn">開啟手機通知</button>'}</div>`}
+async function pushLocalTest(t,b){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(t,{body:b,icon:'./icon-192.png',badge:'./icon-192.png'})}catch(e){toast(t)}}
+const pushErr=e=>{const c=String((e&&e.code)||(e&&e.message)||e);toast(/permission|denied|blocked/.test(c)?'通知被拒絕了，請到手機設定打開':/unsupported/.test(c)?'這個瀏覽器不支援通知':'開啟失敗（'+c.slice(0,60)+'），請截圖給島主')};
+async function pushSync(){const P=pushLocal();if(!P.key||!be||!be.push)return;try{P.key=await be.push.on(P.off);pushStore(P)}catch(e){}}
+$('#shB').addEventListener('click',async e=>{const t=e.target;
+ if(t.id==='pushOn'){t.disabled=true;try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('沒有允許通知，之後可以再按一次');paint();return}
+   const P=pushLocal();P.key=await be.push.on(P.off);pushStore(P);toast('手機通知開好了！');pushLocalTest('🔔 CharB本島通知開好了','之後有新日記、新回憶或給你的信，都會像這樣跳出來。')}catch(err){pushErr(err)}t.disabled=false;paint();return}
+ if(t.id==='pushOff'){t.disabled=true;const P=pushLocal();try{await be.push.off(P.key)}catch(err){}pushStore({key:'',off:P.off});toast('這支手機的通知關掉了');paint();return}
+ if(t.id==='pushTest'){pushLocalTest('🔔 測試通知','看得到這則，代表這支手機可以收通知。');return}});
+$('#shB').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ptype;if(!k)return;const P=pushLocal();P.off=e.target.checked?P.off.filter(x=>x!==k):[...new Set([...P.off,k])];pushStore(P);pushSync()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const g=e.data&&e.data.go;if(g&&B[g])fly(g)});
+{const g=new URLSearchParams(location.search).get('go');if(g){try{history.replaceState(null,'',location.pathname)}catch(e){}if(B[g])setTimeout(()=>fly(g),1500)}}
 const showLb=src=>{$('#lbImg').src=src;$('#lb').hidden=false};
 $('#lb').onclick=()=>{$('#lb').hidden=true;$('#lbImg').removeAttribute('src')};
 $('#popX').onclick=()=>{$('#pop').hidden=true};$('#popGo').onclick=()=>{$('#pop').hidden=true;fly('bank')};
@@ -1150,7 +1177,7 @@ $('#home').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#petBird'))tapBird()});
 $('#home').addEventListener('change',e=>{const t=e.target;
  if(t.id==='petCity'&&CITY[t.value]){const c=t.value;petSave(p=>{p.city=c},`讓${petName()}看${CITY[c][0]}的天氣`);loadWx(true)}});
-$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}postDot();paintHome()});
+$('#homeMe').addEventListener('change',e=>{meIdx=+e.target.value;try{localStorage.setItem('charb-me',String(meIdx))}catch(err){}postDot();pushSync();paintHome()});
 setInterval(()=>{if(homeOn){talkI++;$('#petSay').textContent=petLine(petNow())}},9000);setInterval(()=>{if(homeOn){loadWx();paintHome()}},60000);
 /* ---------- 小遊戲 ---------- */
 const GN={catch:'接星星',whack:'打地鼠',guess:'猜猜誰寫的',match:'魔法翻牌'},GD={catch:'拖著她左右飛，接住星星和糖果，小心雷雲！30 秒。',whack:'她會從洞裡冒出來，30 秒內戳越多越好。金色的 +3，雷雲不要戳！',guess:'她念一段樹屋日記，猜猜是誰寫的。共 5 題。',match:'翻開兩張一樣的動物牌。小雞、狐狸、小鹿、貓咪、兔子、貓頭鷹，每隻有 4 種表情，要看仔細喔！'};
@@ -1316,7 +1343,7 @@ let instEvt=null,fbUser='';const standalone=matchMedia('(display-mode: standalon
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;paint()});
 $('#shB').addEventListener('click',async e=>{if(e.target.id==='install'&&instEvt){instEvt.prompt();await instEvt.userChoice.catch(()=>{});instEvt=null;paint()}});
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
-if(!inClaude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!inClaude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- 共享資料庫 ---------- */
 const ok0=()=>{const timer=setTimeout(()=>sync('連不上，可能不是最新','#e2534d'),10000);
@@ -1364,7 +1391,12 @@ async function startFirebase(cfg){sync('連線中…','#f2b632');
    del:async(k,id)=>{await F.deleteDoc(F.doc(fs,k,id));if(k==='capsules')await F.deleteDoc(F.doc(fs,'capsuleText',id))},
    cfg:b=>F.setDoc(F.doc(fs,'config','main'),b),
    putImg:async d=>{const r=F.doc(F.collection(fs,'photos'));await F.setDoc(r,{data:d});return r.id},getImg:async id=>{const x=await F.getDoc(F.doc(fs,'photos',id));return x.exists()?x.data().data:null},
-   delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v}),sky:b=>F.setDoc(F.doc(fs,'config','sky'),b)};
+   delImg:id=>F.deleteDoc(F.doc(fs,'photos',id)),vote:(id,i,v)=>F.updateDoc(F.doc(fs,'dates',id),{['votes.'+i]:v}),sky:b=>F.setDoc(F.doc(fs,'config','sky'),b),
+   push:{on:async off=>{const M=await import(B+'firebase-messaging.js');if(!(await M.isSupported()))throw new Error('unsupported');
+     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('App 的背景程式還沒準備好，重新整理後再試一次')),8000))]),t=await M.getToken(M.getMessaging(app),{vapidKey:window.CHARB_VAPID,serviceWorkerRegistration:reg});if(!t)throw new Error('no-token');
+     const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
+     await F.setDoc(F.doc(fs,'config','push'),{tokens:{[h]:{t,who:meIdx,off:[...off],ts:Date.now(),dev:/iphone|ipad/i.test(navigator.userAgent)?'iPhone':/android/i.test(navigator.userAgent)?'Android':'電腦'}}},{merge:true});return h},
+    off:async h=>{if(h)await F.updateDoc(F.doc(fs,'config','push'),{['tokens.'+h]:F.deleteField()});try{const M=await import(B+'firebase-messaging.js');await M.deleteToken(M.getMessaging(app))}catch(e){}}}};
   subs.push(F.onSnapshot(F.doc(fs,'config','pet'),s=>onPet(s.data(),s.metadata.fromCache),err));
   subs.push(F.onSnapshot(F.doc(fs,'config','sky'),s=>{S.sky=cleanSky(s.data());changed()},()=>{}));
   subs.push(F.onSnapshot(F.doc(fs,'config','main'),{includeMetadataChanges:false},s=>onCfg(s.data(),s.metadata.fromCache,ok,s.metadata),err));

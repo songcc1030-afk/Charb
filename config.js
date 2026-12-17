@@ -10,4 +10,4 @@ window.CHARB_FIREBASE = {
 };
 // 手機通知用的 Web Push 公開金鑰（Firebase 主控台 → 專案設定 → Cloud Messaging → 網路推播憑證 → 產生金鑰組）。
 // 這把也是公開的，不是密碼。留空就不會出現「開啟手機通知」。
-window.CHARB_VAPID = '';
+window.CHARB_VAPID = 'BIDpq2kaYTtiWIGROsMNJE5_K6YCZt5xApG7GcCHMOx86nnG-4ovA-EO5rhMByKxSG1skev8-3zdPG71IP5qb4o';

@@ -41,5 +41,3 @@ https://songcc1030-afk.github.io/Charb/?openExternalBrowser=1
 | `firestore.rules` | 資料庫存取規則（成員名單在這裡設定） |
 | `manifest.webmanifest`、`sw.js`、`icon-*.png` | 讓網頁可以安裝成 App |
 
-Claude 上的共享版本：https://claude.ai/artifact/3mYBMJcDefjnJy9u6PM68c
-
